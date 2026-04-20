@@ -24,6 +24,23 @@ services:
       - backend
     restart: unless-stopped
 
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - frontend
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     environment:
