@@ -1,20 +1,21 @@
+import { config } from './config';
 import app from './app';
 
-const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
-
-const server = app.listen(PORT, () => {
-  console.log(`Le serveur écoute sur http://localhost:${PORT}`);
+const server = app.listen(config.port, () => {
+  console.log(
+    `[${config.env}] écoute sur http://localhost:${config.port}`,
+  );
 });
 
 const shutdown = (signal: string) => {
-  console.log(`${signal} reçu, arrêt du serveur...`);
+  console.log(`${signal} reçu, fermeture du serveur...`);
   server.close(() => {
     console.log('Server closed');
     process.exit(0);
   });
 
   setTimeout(() => {
-    console.error('Arrêt forcé après 10 secondes');
+    console.error('fermeture forcée après 10 secondes');
     process.exit(1);
   }, 10_000).unref();
 };
