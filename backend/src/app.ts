@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cookieParser from 'cookie-parser';
-// import swaggerUi from 'swagger-ui-express';
-// import { swaggerSpec } from './swagger';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './swagger';
 import { testConnection } from './db/prisma';
 import {
   corsOptions,
@@ -13,9 +13,9 @@ import {
 } from './middleware/security';
 import { ipCaptureMiddleware, requestLoggingMiddleware } from './middleware/auth';
 import authRoutes from './routes/auth';
-// import nurseRoutes from './routes/nurses';
-// import doctorRoutes from './routes/doctors';
-// import patientRoutes from './routes/patients';
+import nurseRoutes from './routes/nurses';
+import doctorRoutes from './routes/doctors';
+import patientRoutes from './routes/patients';
 import adminRoutes from './routes/admin';
 
 const app = express();
@@ -63,19 +63,19 @@ app.disable('x-powered-by');
 // ── Routes ──────────────────────────────────────────
 
 // Swagger Documentation
-// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-//   swaggerOptions: {
-//     persistAuthorization: true,
-//     displayOperationId: true,
-//   },
-//   customCss: '.swagger-ui .topbar { display: none }',
-// }));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  swaggerOptions: {
+    persistAuthorization: true,
+    displayOperationId: true,
+  },
+  customCss: '.swagger-ui .topbar { display: none }',
+}));
 
 // Swagger JSON
-// app.get('/swagger.json', (_req: Request, res: Response) => {
-//   res.setHeader('Content-Type', 'application/json');
-//   res.send(swaggerSpec);
-// });
+app.get('/swagger.json', (_req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
+});
 
 // Health check
 app.get('/health', (_req: Request, res: Response) => {
@@ -89,9 +89,9 @@ app.get('/health', (_req: Request, res: Response) => {
 app.use('/auth', authRoutes);
 
 // Role-based routes
-// app.use('/nurses', nurseRoutes);
-// app.use('/doctors', doctorRoutes);
-// app.use('/patients', patientRoutes);
+app.use('/nurses', nurseRoutes);
+app.use('/doctors', doctorRoutes);
+app.use('/patients', patientRoutes);
 app.use('/admin', adminRoutes);
 
 // ── API Documentation ──────────────────────────────
