@@ -1,100 +1,101 @@
 import { Request, Response, NextFunction } from 'express';
-import { extractToken, verifyToken } from '../utils/jwt';
+import { extractToken, verifyAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import { JWTPayload } from '../types';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import { hasRefreshToken, revokeRefreshToken, saveRefreshToken } from '../utils/tokenStore';
 
-// ── Extend Express Request with user ────────────────
+export const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // seconds
+
 declare global {
   namespace Express {
     interface Request {
       user?: JWTPayload;
-      ip?: string;
+      ipAddress?: string;
+      refreshUserId?: string;
+      newRefreshToken?: string;
     }
   }
 }
 
-// ── Authentication Middleware ──────────────────────
 export async function authMiddleware(
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  try {
-    const authHeader = req.headers.authorization;
-    const token = extractToken(authHeader);
+  const ip = req.ipAddress ?? 'unknown';
+  const token = extractToken(req.headers.authorization);
 
-    if (!token) {
-      // Log failed auth attempt
-      await logAccess(
-        undefined,
-        AUDIT_ACTIONS.LOGIN_FAILED,
-        'AUTH',
-        req.ip || 'unknown',
-      );
-
-      res.status(401).json({ error: 'Missing or invalid authorization token' });
-      return;
-    }
-
-    const payload = verifyToken(token);
-
-    if (!payload) {
-      // Log failed token verification
-      await logAccess(
-        undefined,
-        AUDIT_ACTIONS.LOGIN_FAILED,
-        'AUTH',
-        req.ip || 'unknown',
-      );
-
-      res.status(401).json({ error: 'Invalid token' });
-      return;
-    }
-
-    // Attach user to request
-    req.user = payload;
-    next();
-  } catch (error) {
-    console.error('Auth middleware error:', error);
-    res.status(500).json({ error: 'Authentication failed' });
+  if (!token) {
+    await logAccess(undefined, AUDIT_ACTIONS.LOGIN_FAILED, 'AUTH', ip);
+    res.status(401).json({ code: 'TOKEN_MISSING', error: 'Authorization token required' });
+    return;
   }
+
+  const result = verifyAccessToken(token);
+
+  if (!result) {
+    await logAccess(undefined, AUDIT_ACTIONS.LOGIN_FAILED, 'AUTH', ip);
+    res.status(401).json({ code: 'TOKEN_INVALID', error: 'Token is invalid' });
+    return;
+  }
+
+  if ('expired' in result) {
+    res.status(401).json({ code: 'TOKEN_EXPIRED', error: 'Token has expired' });
+    return;
+  }
+
+  req.user = result.payload;
+  next();
 }
 
-// ── Optional Auth Middleware (doesn't fail if no token) ─
-export async function optionalAuthMiddleware(
+export async function refreshMiddleware(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ): Promise<void> {
-  try {
-    const authHeader = req.headers.authorization;
-    const token = extractToken(authHeader);
+  const token: string | undefined = req.cookies?.refreshToken;
 
-    if (token) {
-      const payload = verifyToken(token);
-      if (payload) {
-        req.user = payload;
-      }
-    }
-
-    next();
-  } catch (error) {
-    console.error('Optional auth middleware error:', error);
-    next(); // Continue even if auth fails
+  if (!token) {
+    res.status(401).json({ code: 'REFRESH_MISSING', error: 'Refresh token required' });
+    return;
   }
+
+  const decoded = verifyRefreshToken(token);
+
+  if (!decoded?.sub) {
+    res.clearCookie('refreshToken');
+    res.status(401).json({ code: 'REFRESH_INVALID', error: 'Refresh token is invalid or expired' });
+    return;
+  }
+
+  const userId = decoded.sub;
+  const isValid = await hasRefreshToken(userId, token);
+
+  if (!isValid) {
+    res.clearCookie('refreshToken');
+    res.status(401).json({ code: 'REFRESH_REUSE', error: 'Refresh token already used or revoked' });
+    return;
+  }
+
+  await revokeRefreshToken(userId, token);
+
+  const newRefreshToken = generateRefreshToken(userId);
+  await saveRefreshToken(userId, newRefreshToken, REFRESH_TOKEN_TTL);
+
+  req.refreshUserId = userId;
+  req.newRefreshToken = newRefreshToken;
+  next();
 }
 
-// ── IP Capture Middleware ──────────────────────────
 export function ipCaptureMiddleware(
   req: Request,
   _res: Response,
   next: NextFunction,
 ): void {
-  (req as any).ipAddress = req.ip || req.socket.remoteAddress || 'unknown';
+  req.ipAddress = req.ip || req.socket?.remoteAddress || 'unknown';
   next();
 }
 
-// ── Request Logging Middleware ─────────────────────
 export function requestLoggingMiddleware(
   req: Request,
   res: Response,
@@ -108,13 +109,7 @@ export function requestLoggingMiddleware(
     const user = req.user?.email || 'anonymous';
 
     const logColor =
-      status >= 500
-        ? '🔴'
-        : status >= 400
-          ? '🟡'
-          : status >= 300
-            ? '🔵'
-            : '🟢';
+      status >= 500 ? '🔴' : status >= 400 ? '🟡' : status >= 300 ? '🔵' : '🟢';
 
     console.log(
       `${logColor} [${new Date().toISOString()}] ${req.method} ${req.path} - ${status} (${duration}ms) - ${user}`,

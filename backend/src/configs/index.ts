@@ -17,7 +17,14 @@ const envSchema = z.object({
   POSTGRES_PASSWORD: z.string().min(5, 'POSTGRES_PASSWORD must be at least 5 characters'),
 
   // JWT
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_SECRET: z.string().min(10, 'JWT_SECRET must be at least 10 characters'),
+  ACCESS_TOKEN_SECRET: z.string().min(10, 'ACCESS_TOKEN_SECRET must be at least 10 characters'),
+  REFRESH_TOKEN_SECRET: z.string().min(10, 'REFRESH_TOKEN_SECRET must be at least 10 characters'),
+  ACCESS_TOKEN_EXPIRES_IN: z.string().default('15m'),
+  REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
+
+  // Redis
+  REDIS_URL: z.string().url('REDIS_URL must be a valid URL'),
 
   // Encryption
   ENCRYPTION_KEY: z.string().min(32, 'ENCRYPTION_KEY must be at least 32 characters'),
@@ -63,6 +70,14 @@ export const config = Object.freeze({
 
   jwt: Object.freeze({
     secret: env.JWT_SECRET,
+    accessTokenSecret: env.ACCESS_TOKEN_SECRET,
+    refreshTokenSecret: env.REFRESH_TOKEN_SECRET,
+    accessTokenExpiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
+    refreshTokenExpiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
+  }),
+
+  redis: Object.freeze({
+    url: env.REDIS_URL,
   }),
 
   encryption: Object.freeze({

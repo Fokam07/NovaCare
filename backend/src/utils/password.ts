@@ -4,27 +4,6 @@ const SALT_ROUNDS = 12;
 
 // ── Hash Password ──────────────────────────────────
 export async function hashPassword(password: string): Promise<string> {
-  // Validate password strength
-  if (password.length < 8) {
-    throw new Error('Password must be at least 8 characters');
-  }
-
-  // Password entropy check (must contain uppercase, lowercase, digits, special chars)
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasLowercase = /[a-z]/.test(password);
-  const hasDigits = /\d/.test(password);
-  const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
-
-  const strength = [hasUppercase, hasLowercase, hasDigits, hasSpecial].filter(
-    Boolean,
-  ).length;
-
-  if (strength < 3) {
-    throw new Error(
-      'Password must contain uppercase, lowercase, digits, and special characters',
-    );
-  }
-
   return bcryptjs.hash(password, SALT_ROUNDS);
 }
 

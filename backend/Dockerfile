@@ -5,7 +5,8 @@ RUN addgroup -S app -g 1001 && adduser -S app -u 1001 -G app
 
 FROM base AS deps
 COPY package.json ./
-RUN npm install && chown -R app:app /app
+COPY prisma ./prisma
+RUN npm install && npx prisma generate && chown -R app:app /app
 
 FROM deps AS dev
 COPY --chown=app:app tsconfig.json ./
@@ -23,7 +24,8 @@ RUN npm run build
 
 FROM base AS prod-deps
 COPY package.json ./
-RUN npm install --omit=dev
+COPY prisma ./prisma
+RUN npm install && npx prisma generate && npm prune --omit=dev
 
 FROM base AS production
 ENV NODE_ENV=production
