@@ -53,21 +53,28 @@ const Layout: React.FC = () => {
             </NavLink>
           )}
 
-          {user?.role === 'DOCTOR' && (
+          {user?.role === 'ADMIN' && (
+            <>
+              <NavLink to="/admin/logs" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+                <Shield size={20} /> Journaux d'Audit
+              </NavLink>
+              <NavLink to="/admin/users" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+                <Users size={20} /> Gestion Utilisateurs
+              </NavLink>
+            </>
+          )}
+
+          {(user?.role === 'DOCTOR' || user?.role === 'PATIENT') && (
             <NavLink to="/consultations" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
               <Stethoscope size={20} /> Consultations
             </NavLink>
           )}
 
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/admin/logs" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-              <Shield size={20} /> Journaux d'Audit
+          {user?.role === 'PATIENT' && (
+            <NavLink to="/profile" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+              <FileText size={20} /> Mon Dossier
             </NavLink>
           )}
-
-          <NavLink to="/orders" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-            <ClipboardList size={20} /> Ordonnances
-          </NavLink>
 
           <div style={{ marginTop: 'auto', paddingTop: '2rem' }}>
             <NavLink to="/profile" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>

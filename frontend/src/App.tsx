@@ -11,6 +11,8 @@ import Patients from './pages/Patients';
 import Triage from './pages/Triage';
 import DossierMedical from './pages/DossierMedical';
 import AdminLogs from './pages/AdminLogs';
+import AdminUsers from './pages/AdminUsers';
+import Consultations from './pages/Consultations';
 
 const App: React.FC = () => {
   return (
@@ -22,12 +24,14 @@ const App: React.FC = () => {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/patients" element={<Patients />} />
-            <Route path="/patients/:id/dossier" element={<DossierMedical />} />
-            <Route path="/triage" element={<Triage />} />
-            <Route path="/admin/logs" element={<AdminLogs />} />
-            <Route path="/profile" element={<DossierMedical />} />
+             <Route path="/dashboard" element={<Dashboard />} />
+             <Route path="/patients" element={<Patients />} />
+             <Route path="/patients/:id/dossier" element={<DossierMedical />} />
+             <Route path="/triage" element={<Triage />} />
+             <Route path="/consultations" element={<Consultations />} />
+             <Route path="/admin/logs" element={<AdminLogs />} />
+             <Route path="/admin/users" element={<AdminUsers />} />
+             <Route path="/profile" element={<DossierMedical />} />
           </Route>
         </Route>
 
