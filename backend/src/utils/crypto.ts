@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js';
+import { config } from '../configs';
 
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'default-encryption-key-change-in-production';
+const ENCRYPTION_KEY = config.encryption.key;
 
 // ── Encrypt Sensitive Data (AES-256) ───────────────
 export function encryptData(data: string): string {
