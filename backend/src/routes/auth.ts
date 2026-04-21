@@ -1,19 +1,45 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, CookieOptions } from 'express';
 import * as userService from '../services/users';
-import { generateToken } from '../utils/jwt';
+import { generateAccessToken, generateRefreshToken } from '../utils/jwt';
+import { saveRefreshToken, revokeRefreshToken } from '../utils/tokenStore';
 import { validatePasswordFormat } from '../utils/password';
 import { isValidEmail } from '../utils/validation';
-import { authMiddleware, ipCaptureMiddleware } from '../middleware/auth';
+import { authMiddleware, refreshMiddleware, ipCaptureMiddleware, REFRESH_TOKEN_TTL } from '../middleware/auth';
 import { UserRole } from '../types';
+import { config } from '../configs';
 
 const router = Router();
 
-// ── Register (Create new user) ─────────────────────
+const refreshCookieOptions = (): CookieOptions => ({
+  httpOnly: true,
+  secure: config.isProduction,
+  sameSite: 'strict',
+  maxAge: REFRESH_TOKEN_TTL * 1000,
+  path: '/auth/refresh',
+});
+
+const issueTokens = async (
+  user: { id: string; email: string; role: string },
+  res: Response,
+) => {
+  const accessToken = generateAccessToken({
+    id: user.id,
+    email: user.email,
+    role: user.role as UserRole,
+  });
+
+  const refreshToken = generateRefreshToken(user.id);
+  await saveRefreshToken(user.id, refreshToken, REFRESH_TOKEN_TTL);
+
+  res.cookie('refreshToken', refreshToken, refreshCookieOptions());
+  return accessToken;
+};
+
+// ── Register ───────────────────────────────────────
 router.post('/register', ipCaptureMiddleware, async (req: Request, res: Response) => {
   try {
     const { nom, prenom, email, password, role } = req.body;
 
-    // Validate input
     if (!nom || !prenom || !email || !password) {
       res.status(400).json({ error: 'Missing required fields' });
       return;
@@ -26,53 +52,32 @@ router.post('/register', ipCaptureMiddleware, async (req: Request, res: Response
 
     const passwordValidation = validatePasswordFormat(password);
     if (!passwordValidation.valid) {
-      res.status(400).json({
-        error: 'Password does not meet requirements',
-        details: passwordValidation.errors,
-      });
+      res.status(400).json({ error: 'Password does not meet requirements', details: passwordValidation.errors });
       return;
     }
 
-    // Only allow PATIENT registration for public
-    // DOCTOR, NURSE, ADMIN must be created by ADMIN
     if (role && role !== UserRole.PATIENT) {
       res.status(403).json({ error: 'Cannot register as this role. Contact administrator.' });
       return;
     }
 
     const user = await userService.createUser(
-      email,
-      password,
-      nom,
-      prenom,
-      UserRole.PATIENT,
-      req.ip || 'unknown',
+      email, password, nom, prenom, UserRole.PATIENT,
+      req.ipAddress ?? 'unknown',
     );
 
-    if (!user) {
-      res.status(500).json({ error: 'Failed to create user' });
-      return;
-    }
-
-    // Generate JWT token
-    const token = generateToken({
-      id: user.id,
-      email: user.email,
-      role: user.role as any,
-    });
+    const accessToken = await issueTokens(user, res);
 
     res.status(201).json({
       message: 'User registered successfully',
-      token,
-      user: {
-        id: user.id,
-        nom: user.nom,
-        prenom: user.prenom,
-        email: user.email,
-        role: user.role,
-      },
+      accessToken,
+      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role },
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error.message === 'Email already exists') {
+      res.status(409).json({ error: 'Email already in use' });
+      return;
+    }
     console.error('Register error:', error);
     res.status(500).json({ error: 'Registration failed' });
   }
@@ -88,48 +93,70 @@ router.post('/login', ipCaptureMiddleware, async (req: Request, res: Response) =
       return;
     }
 
-    const user = await userService.authenticateUser(email, password, req.ip || 'unknown');
+    const user = await userService.authenticateUser(email, password, req.ipAddress ?? 'unknown');
 
-    if (!user) {
-      res.status(401).json({ error: 'Invalid email or password' });
-      return;
-    }
-
-    // Generate JWT token
-    const token = generateToken({
-      id: user.id,
-      email: user.email,
-      role: user.role as any,
-    });
+    const accessToken = await issueTokens(user, res);
 
     res.json({
       message: 'Login successful',
-      token,
-      user: {
-        id: user.id,
-        nom: user.nom,
-        prenom: user.prenom,
-        email: user.email,
-        role: user.role,
-      },
+      accessToken,
+      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role },
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error.message === 'Invalid credentials') {
+      res.status(401).json({ error: 'Invalid email or password' });
+      return;
+    }
     console.error('Login error:', error);
     res.status(500).json({ error: 'Login failed' });
   }
 });
 
-// ── Verify Token (Check if token is valid) ────────
-router.post('/verify', authMiddleware, (req: Request, res: Response) => {
+// ── Refresh ────────────────────────────────────────
+router.post('/refresh', refreshMiddleware, async (req: Request, res: Response) => {
   try {
-    res.json({
-      message: 'Token is valid',
-      user: req.user,
+    const user = await userService.getUserById(req.refreshUserId!);
+
+    if (!user) {
+      res.clearCookie('refreshToken');
+      res.status(401).json({ code: 'USER_NOT_FOUND', error: 'User no longer exists' });
+      return;
+    }
+
+    const accessToken = generateAccessToken({
+      id: user.id,
+      email: user.email,
+      role: user.role as UserRole,
     });
+
+    res.cookie('refreshToken', req.newRefreshToken!, refreshCookieOptions());
+    res.json({ accessToken });
   } catch (error) {
-    console.error('Verify error:', error);
-    res.status(500).json({ error: 'Verification failed' });
+    console.error('Refresh error:', error);
+    res.status(500).json({ error: 'Token refresh failed' });
   }
+});
+
+// ── Logout ─────────────────────────────────────────
+router.post('/logout', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const token: string | undefined = req.cookies?.refreshToken;
+
+    if (token && req.user?.id) {
+      await revokeRefreshToken(req.user.id, token);
+    }
+
+    res.clearCookie('refreshToken', { path: '/auth/refresh' });
+    res.json({ message: 'Logout successful' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    res.status(500).json({ error: 'Logout failed' });
+  }
+});
+
+// ── Verify ─────────────────────────────────────────
+router.post('/verify', authMiddleware, (req: Request, res: Response) => {
+  res.json({ user: req.user });
 });
 
 // ── Change Password ────────────────────────────────
@@ -145,37 +172,21 @@ router.post('/change-password', authMiddleware, ipCaptureMiddleware, async (req:
 
     const passwordValidation = validatePasswordFormat(newPassword);
     if (!passwordValidation.valid) {
-      res.status(400).json({
-        error: 'New password does not meet requirements',
-        details: passwordValidation.errors,
-      });
+      res.status(400).json({ error: 'New password does not meet requirements', details: passwordValidation.errors });
       return;
     }
 
-    const success = await userService.changePassword(
-      userId,
-      oldPassword,
-      newPassword,
-      req.ip || 'unknown',
-    );
+    await userService.changePassword(userId, oldPassword, newPassword, req.ipAddress ?? 'unknown');
 
-    if (!success) {
+    res.json({ message: 'Password changed successfully' });
+  } catch (error: any) {
+    if (error.message === 'Invalid old password') {
       res.status(401).json({ error: 'Current password is incorrect' });
       return;
     }
-
-    res.json({ message: 'Password changed successfully' });
-  } catch (error) {
     console.error('Change password error:', error);
     res.status(500).json({ error: 'Failed to change password' });
   }
-});
-
-// ── Logout (client-side, just for consistency) ────
-router.post('/logout', authMiddleware, (_req: Request, res: Response) => {
-  // Logout is typically handled client-side by removing the token
-  // This endpoint can be used for logging purposes
-  res.json({ message: 'Logout successful' });
 });
 
 export default router;

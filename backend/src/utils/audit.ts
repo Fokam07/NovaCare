@@ -27,7 +27,7 @@ export async function logAccess(
 }
 
 // ── Get User Access History ────────────────────────
-export async function getUserAccessHistory(userId: string, limit = 100): Promise<AccessLog[]> {
+export async function getUserAccessHistory(userId: string, limit: number = 100): Promise<AccessLog[]> {
   try {
     const logs = await prisma.accessLog.findMany({
       where: { user_id: userId },
@@ -42,7 +42,7 @@ export async function getUserAccessHistory(userId: string, limit = 100): Promise
 }
 
 // ── Get All Access Logs (Admin Only) ───────────────
-export async function getAllAccessLogs(limit = 1000): Promise<AccessLog[]> {
+export async function getAllAccessLogs(limit: number = 1000): Promise<AccessLog[]> {
   try {
     const logs = await prisma.accessLog.findMany({
       orderBy: { timestamp: 'desc' },
@@ -56,7 +56,7 @@ export async function getAllAccessLogs(limit = 1000): Promise<AccessLog[]> {
 }
 
 // ── Get Access Logs by Entity ──────────────────────
-export async function getAccessLogsByEntity(entity: string, limit = 500): Promise<AccessLog[]> {
+export async function getAccessLogsByEntity(entity: string, limit: number = 500): Promise<AccessLog[]> {
   try {
     const logs = await prisma.accessLog.findMany({
       where: { entity },
@@ -72,7 +72,7 @@ export async function getAccessLogsByEntity(entity: string, limit = 500): Promis
 
 // ── Get Suspicious Activity (Multiple failed logins, rapid actions) ─────
 export async function getSuspiciousActivity(
-  hours = 1,
+  hours: number = 1,
 ): Promise<Array<{ user_id: string; count: number; actions: string[] }>> {
   try {
     const timeThreshold = new Date(Date.now() - hours * 60 * 60 * 1000);
@@ -117,7 +117,7 @@ export async function getSuspiciousActivity(
 }
 
 // ── Delete Old Logs (Retention Policy) ────────────
-export async function deleteOldAccessLogs(daysOld = 90): Promise<number> {
+export async function deleteOldAccessLogs(daysOld: number = 90): Promise<number> {
   try {
     const threshold = new Date(Date.now() - daysOld * 24 * 60 * 60 * 1000);
 

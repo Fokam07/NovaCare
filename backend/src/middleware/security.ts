@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import { config } from '../config';
+import { config } from '../configs';
 
 // ── CORS Configuration ─────────────────────────────
 export const corsOptions = cors({

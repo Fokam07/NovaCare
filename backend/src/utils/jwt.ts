@@ -1,8 +1,15 @@
 import jwt from 'jsonwebtoken';
 import { JWTPayload, UserRole } from '../types';
+import { config } from '../configs';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 const JWT_EXPIRATION = '24h';
+
+const JWT_OPTIONS = {
+  algorithm: 'HS256' as const,
+  issuer: 'nova-medica',
+  audience: 'nova-medica-app',
+};
 
 export interface TokenPayload {
   id: string;
@@ -42,6 +49,49 @@ export function decodeToken(token: string): JWTPayload | null {
     const decoded = jwt.decode(token) as JWTPayload;
     return decoded;
   } catch (error) {
+    return null;
+  }
+}
+
+// ── Access Token ───────────────────────────────────
+export function generateAccessToken(payload: TokenPayload): string {
+  return jwt.sign(payload, config.jwt.accessTokenSecret, {
+    ...JWT_OPTIONS,
+    expiresIn: config.jwt.accessTokenExpiresIn as any,
+  });
+}
+
+export function verifyAccessToken(token: string): { payload: JWTPayload } | { expired: true } | null {
+  try {
+    const decoded = jwt.verify(token, config.jwt.accessTokenSecret, {
+      algorithms: ['HS256'],
+      issuer: 'nova-medica',
+      audience: 'nova-medica-app',
+    }) as JWTPayload;
+    return { payload: decoded };
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) return { expired: true };
+    return null;
+  }
+}
+
+// ── Refresh Token ──────────────────────────────────
+export function generateRefreshToken(userId: string): string {
+  return jwt.sign({ sub: userId }, config.jwt.refreshTokenSecret, {
+    ...JWT_OPTIONS,
+    expiresIn: config.jwt.refreshTokenExpiresIn as any,
+  });
+}
+
+export function verifyRefreshToken(token: string): { sub: string } | null {
+  try {
+    const decoded = jwt.verify(token, config.jwt.refreshTokenSecret, {
+      algorithms: ['HS256'],
+      issuer: 'nova-medica',
+      audience: 'nova-medica-app',
+    }) as { sub: string };
+    return decoded;
+  } catch {
     return null;
   }
 }
