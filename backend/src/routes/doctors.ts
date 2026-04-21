@@ -1,0 +1,289 @@
+import { Router, Request, Response } from 'express';
+import { authMiddleware, ipCaptureMiddleware } from '../middleware/auth';
+import { requireDoctor } from '../middleware/rbac';
+import * as doctorsService from '../services/doctors';
+import * as triageService from '../services/triage';
+import * as consultationService from '../services/consultations';
+import * as vitalSignsService from '../services/vital-signs';
+import { CreateConsultationDTO } from '../types';
+import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+
+const router = Router();
+
+// All doctor routes require authentication and doctor role
+router.use(authMiddleware, requireDoctor(), ipCaptureMiddleware);
+
+// ── Get Doctor Profile ─────────────────────────────
+router.get('/profile', async (req: Request, res: Response) => {
+  try {
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor profile not found' });
+      return;
+    }
+
+    const details = await doctorsService.getDoctorWithDetails(doctorData.id);
+
+    res.json({
+      message: 'Doctor profile retrieved',
+      data: details,
+    });
+  } catch (error) {
+    console.error('Get doctor profile error:', error);
+    res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+});
+
+// ── Get Doctor Workload ───────────────────────────
+router.get('/workload', async (req: Request, res: Response) => {
+  try {
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const consultationCount = await consultationService.getDoctorConsultationCount(
+      doctorData.id,
+    );
+    const triages = await triageService.getDoctorTriages(doctorData.id);
+
+    res.json({
+      message: 'Workload retrieved',
+      data: {
+        totalConsultations: consultationCount,
+        assignedTriages: triages,
+      },
+    });
+  } catch (error) {
+    console.error('Get workload error:', error);
+    res.status(500).json({ error: 'Failed to fetch workload' });
+  }
+});
+
+// ── Get Assigned Triages ───────────────────────────
+router.get('/triages', async (req: Request, res: Response) => {
+  try {
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const triages = await triageService.getDoctorTriages(doctorData.id);
+
+    res.json({
+      message: 'Triages retrieved',
+      data: triages,
+    });
+  } catch (error) {
+    console.error('Get triages error:', error);
+    res.status(500).json({ error: 'Failed to fetch triages' });
+  }
+});
+
+// ── Get Triage Details ─────────────────────────────
+router.get('/triages/:triageId', async (req: Request, res: Response) => {
+  try {
+    const triageId = typeof req.params.triageId === 'string' ? req.params.triageId : req.params.triageId?.[0] || '';
+    const triage = await triageService.getTriageById(triageId);
+
+    if (!triage) {
+      res.status(404).json({ error: 'Triage not found' });
+      return;
+    }
+
+    await logAccess(req.user!.id, AUDIT_ACTIONS.PATIENT_VIEWED, `triage:${req.params.triageId}`, req.ip || 'unknown');
+
+    res.json({
+      message: 'Triage retrieved',
+      data: triage,
+    });
+  } catch (error) {
+    console.error('Get triage error:', error);
+    res.status(500).json({ error: 'Failed to fetch triage' });
+  }
+});
+
+// ── Get Patient Vital Signs ───────────────────────
+router.get('/patients/:patientId/vital-signs', async (req: Request, res: Response) => {
+  try {
+    const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
+    const vitalSigns = await vitalSignsService.getPatientVitalSigns(patientId);
+    const patientId2 = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
+    const latest = await vitalSignsService.getLatestVitalSigns(patientId2);
+
+    res.json({
+      message: 'Vital signs retrieved',
+      data: {
+        all: vitalSigns,
+        latest,
+      },
+    });
+  } catch (error) {
+    console.error('Get vital signs error:', error);
+    res.status(500).json({ error: 'Failed to fetch vital signs' });
+  }
+});
+
+// ── Create Consultation ────────────────────────────
+router.post('/consultations', async (req: Request, res: Response) => {
+  try {
+    const { patient_id, triage_id, motif, diagnostic, prescription } = req.body;
+
+    if (!patient_id || !triage_id || !diagnostic) {
+      res.status(400).json({ error: 'Missing required fields' });
+      return;
+    }
+
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const consultation = await consultationService.createConsultation(
+      patient_id,
+      doctorData.id,
+      triage_id,
+      motif,
+      diagnostic,
+      prescription || null,
+      req.ip || 'unknown',
+    );
+
+    if (!consultation) {
+      res.status(500).json({ error: 'Failed to create consultation' });
+      return;
+    }
+
+    res.status(201).json({
+      message: 'Consultation created successfully',
+      data: consultation,
+    });
+  } catch (error) {
+    console.error('Create consultation error:', error);
+    res.status(500).json({ error: 'Failed to create consultation' });
+  }
+});
+
+// ── Get Doctor Consultations ──────────────────────
+router.get('/consultations', async (req: Request, res: Response) => {
+  try {
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const consultations = await consultationService.getDoctorConsultations(doctorData.id);
+
+    res.json({
+      message: 'Consultations retrieved',
+      data: consultations,
+    });
+  } catch (error) {
+    console.error('Get consultations error:', error);
+    res.status(500).json({ error: 'Failed to fetch consultations' });
+  }
+});
+
+// ── Get Consultation Details ───────────────────────
+router.get('/consultations/:consultationId', async (req: Request, res: Response) => {
+  try {
+    const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
+    const consultation = await consultationService.getConsultationWithDetails(
+      consultationId,
+    );
+
+    if (!consultation) {
+      res.status(404).json({ error: 'Consultation not found' });
+      return;
+    }
+
+    res.json({
+      message: 'Consultation retrieved',
+      data: consultation,
+    });
+  } catch (error) {
+    console.error('Get consultation error:', error);
+    res.status(500).json({ error: 'Failed to fetch consultation' });
+  }
+});
+
+// ── Update Consultation ────────────────────────────
+router.put('/consultations/:consultationId', async (req: Request, res: Response) => {
+  try {
+    const { motif, diagnostic, prescription } = req.body;
+
+    if (!motif && !diagnostic && !prescription) {
+      res.status(400).json({ error: 'No fields to update' });
+      return;
+    }
+
+    const updateData: Partial<CreateConsultationDTO> = {};
+    if (motif) updateData.motif = motif;
+    if (diagnostic) updateData.diagnostic = diagnostic;
+    if (prescription) updateData.prescription = prescription;
+
+    const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
+    const consultation = await consultationService.updateConsultation(
+      consultationId,
+      updateData,
+      req.ip || 'unknown',
+    );
+
+    if (!consultation) {
+      res.status(404).json({ error: 'Consultation not found' });
+      return;
+    }
+
+    res.json({
+      message: 'Consultation updated successfully',
+      data: consultation,
+    });
+  } catch (error) {
+    console.error('Update consultation error:', error);
+    res.status(500).json({ error: 'Failed to update consultation' });
+  }
+});
+
+// ── Add Prescription ───────────────────────────────
+router.post('/consultations/:consultationId/prescriptions', async (req: Request, res: Response) => {
+  try {
+    const { medicament, dosage, duree } = req.body;
+
+    if (!medicament || !dosage || !duree) {
+      res.status(400).json({ error: 'Missing required fields' });
+      return;
+    }
+
+    const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
+    const prescription = await consultationService.createPrescription(
+      consultationId,
+      medicament,
+      dosage,
+      duree,
+      req.ip || 'unknown',
+    );
+
+    if (!prescription) {
+      res.status(500).json({ error: 'Failed to create prescription' });
+      return;
+    }
+
+    res.status(201).json({
+      message: 'Prescription added successfully',
+      data: prescription,
+    });
+  } catch (error) {
+    console.error('Add prescription error:', error);
+    res.status(500).json({ error: 'Failed to add prescription' });
+  }
+});
+
+export default router;
