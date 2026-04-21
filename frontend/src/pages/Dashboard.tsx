@@ -13,7 +13,7 @@ const Dashboard: React.FC = () => {
     <div className="animate-fade">
       <div className="stat-grid">
         <div className="glass-panel stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(14, 165, 233, 0.1)', color: 'var(--primary)' }}>
+          <div className="stat-icon" style={{ background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)' }}>
             <Users size={28} />
           </div>
           <div>
@@ -76,7 +76,7 @@ const Dashboard: React.FC = () => {
             <tbody>
               <tr>
                 <td style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--glass)', display: 'flex', alignItems: 'center', justifyItems: 'center', justifyContent: 'center' }}>JD</div>
+                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--glass)', display: 'flex', alignItems: 'center', justifyItems: 'center', justifyContent: 'center', color: 'var(--sky-blue)' }}>JD</div>
                   Jean Dupont
                 </td>
                 <td>Consultation</td>
@@ -108,13 +108,13 @@ const Dashboard: React.FC = () => {
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
           <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem' }}>Signes Vitaux (Temps Réel)</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ borderLeft: '4px solid var(--primary)', padding: '0 1rem' }}>
+            <div style={{ borderLeft: '4px solid var(--sky-blue)', padding: '0 1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '0.9rem', fontWeight: '500' }}>Rythme Cardiaque</span>
-                <span style={{ color: 'var(--primary)', fontWeight: '600' }}>72 bpm</span>
+                <span style={{ color: 'var(--sky-blue)', fontWeight: '600' }}>72 bpm</span>
               </div>
               <div style={{ width: '100%', height: '6px', background: 'var(--glass)', borderRadius: '3px' }}>
-                <div style={{ width: '70%', height: '100%', background: 'var(--primary)', borderRadius: '3px' }}></div>
+                <div style={{ width: '70%', height: '100%', background: 'var(--sky-blue)', borderRadius: '3px' }}></div>
               </div>
             </div>
 

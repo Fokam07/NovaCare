@@ -1,23 +1,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
 
 :root {
-  --primary: #0ea5e9;
-  --primary-glow: rgba(14, 165, 233, 0.5);
-  --primary-hover: #0284c7;
+  /* Nova Care Brand Palette */
+  --brand-blue: #0F3D8E;
+  --sky-blue: #2AA8E0;
+  --turquoise: #26BFA5;
+  --white: #FFFFFF;
+
+  --primary: var(--sky-blue); /* Bright blue for actions */
+  --primary-dark: var(--brand-blue); /* Deep blue for emphasis */
+  --primary-glow: rgba(42, 168, 224, 0.4);
+  --primary-hover: #1e96cc;
+  
   --bg-dark: #070a13;
   --bg-card: rgba(30, 41, 59, 0.7);
-  --text-main: #f8fafc;
+  --text-main: var(--white);
   --text-muted: #94a3b8;
+  
   --danger: #ef4444;
   --danger-glow: rgba(239, 68, 68, 0.4);
-  --success: #10b981;
-  --success-glow: rgba(16, 185, 129, 0.4);
+  --success: var(--turquoise);
+  --success-glow: rgba(38, 191, 165, 0.4);
   --warning: #f59e0b;
+  
   --glass: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-heavy: rgba(15, 23, 42, 0.8);
+  --glass-heavy: rgba(15, 23, 42, 0.82);
+  
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  
   --font-main: 'Inter', system-ui, sans-serif;
   --font-heading: 'Poppins', sans-serif;
 
@@ -36,8 +48,8 @@
 body {
   background-color: var(--bg-dark);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(30, 41, 59, 0.2) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(15, 61, 142, 0.25) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(38, 191, 165, 0.1) 0px, transparent 50%);
   color: var(--text-main);
   min-height: 100vh;
   overflow-x: hidden;
@@ -57,12 +69,6 @@ h1, h2, h3, h4 {
 @keyframes slideIn {
   from { transform: translateX(-20px); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
-}
-
-@keyframes pulse-glow {
-  0% { box-shadow: 0 0 0 0 var(--primary-glow); }
-  70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
 }
 
 .animate-fade { animation: fadeIn 0.5s ease forwards; }
@@ -93,15 +99,15 @@ h1, h2, h3, h4 {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--sky-blue), var(--brand-blue));
   color: white;
-  box-shadow: 0 4px 14px 0 var(--primary-glow);
+  box-shadow: 0 4px 14px 0 rgba(15, 61, 142, 0.5);
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: linear-gradient(135deg, #3bb6ee, #154fb0);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+  box-shadow: 0 6px 20px rgba(15, 61, 142, 0.6);
 }
 
 .btn-secondary {
@@ -154,8 +160,8 @@ input {
 
 input:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--primary-glow);
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 4px rgba(42, 168, 224, 0.2);
   background: rgba(15, 23, 42, 0.8);
 }
 
@@ -172,6 +178,7 @@ input:focus {
   width: 100%;
   max-width: 440px;
   padding: 2.5rem;
+  border-top: 4px solid var(--sky-blue);
 }
 
 .dashboard-layout {
@@ -212,8 +219,8 @@ input:focus {
 }
 
 .nav-link.active {
-  color: var(--primary);
-  background: rgba(14, 165, 233, 0.1);
+  color: var(--sky-blue);
+  background: rgba(42, 168, 224, 0.1);
 }
 
 .main-content {
@@ -240,6 +247,12 @@ input:focus {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.3s;
+}
+
+.stat-card:hover {
+  border-color: var(--sky-blue);
 }
 
 .stat-icon {
@@ -261,7 +274,7 @@ input:focus {
 }
 
 .badge-danger { background: var(--danger-glow); color: #fca5a5; }
-.badge-success { background: var(--success-glow); color: #a7f3d0; }
+.badge-success { background: var(--success-glow); color: var(--white); }
 .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
 
 .data-table {
@@ -289,6 +302,12 @@ input:focus {
 .data-table tr:hover td {
   background: rgba(30, 41, 59, 0.6);
 }
+
+/* Specific Brand Colors */
+.text-brand { color: var(--brand-blue); }
+.text-sky { color: var(--sky-blue); }
+.text-turquoise { color: var(--turquoise); }
+.bg-turquoise { background: var(--turquoise); }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; }

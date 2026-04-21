@@ -24,12 +24,12 @@ const Layout: React.FC = () => {
           <div style={{ 
             width: '40px', 
             height: '40px', 
-            background: 'var(--primary)', 
+            background: 'var(--brand-blue)', 
             borderRadius: '10px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 10px var(--primary-glow)'
+            boxShadow: '0 4px 10px rgba(15, 61, 142, 0.4)'
           }}>
             <Activity color="white" size={24} />
           </div>
