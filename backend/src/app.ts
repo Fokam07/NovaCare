@@ -1,32 +1,136 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import cookieParser from 'cookie-parser';
+// import swaggerUi from 'swagger-ui-express';
+// import { swaggerSpec } from './swagger';
+import { testConnection } from './db/prisma';
+import {
+  corsOptions,
+  helmetConfig,
+  rateLimitMiddleware,
+  sanitizationMiddleware,
+  securityHeadersMiddleware,
+  requestIdMiddleware,
+} from './middleware/security';
+import { ipCaptureMiddleware, requestLoggingMiddleware } from './middleware/auth';
+import authRoutes from './routes/auth';
+// import nurseRoutes from './routes/nurses';
+// import doctorRoutes from './routes/doctors';
+// import patientRoutes from './routes/patients';
+import adminRoutes from './routes/admin';
 
 const app = express();
 
-// Body parser with explicit size limit — prevents DoS via huge JSON payloads.
-// 10kb is plenty for auth/CRUD; bump per-route later if you need file uploads.
+// ── Initialize Database ────────────────────────────
+let dbReady = false;
+
+async function initializeDatabase() {
+  try {
+    await testConnection();
+    dbReady = true;
+    console.log('✅ Database initialized');
+  } catch (error) {
+    console.error('❌ Database initialization failed:', error);
+    process.exit(1);
+  }
+}
+
+// Initialize on startup
+initializeDatabase();
+
+// ── Security & Middleware ──────────────────────────
+app.use(helmetConfig); // Security headers
+app.use(corsOptions); // CORS
+app.use(requestIdMiddleware); // Request ID tracking
+app.use(cookieParser());
+app.use(ipCaptureMiddleware); // IP capture
+app.use(requestLoggingMiddleware); // Request logging
+
+// Body parser with explicit size limit
 app.use(express.json({ limit: '10kb' }));
 
-// Disable the X-Powered-By header — no need to advertise the stack.
+// Rate limiting
+app.use(rateLimitMiddleware);
+
+// Input sanitization
+app.use(sanitizationMiddleware);
+
+// Security headers on every response
+app.use(securityHeadersMiddleware);
+
+// Disable the X-Powered-By header
 app.disable('x-powered-by');
 
 // ── Routes ──────────────────────────────────────────
+
+// Swagger Documentation
+// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+//   swaggerOptions: {
+//     persistAuthorization: true,
+//     displayOperationId: true,
+//   },
+//   customCss: '.swagger-ui .topbar { display: none }',
+// }));
+
+// Swagger JSON
+// app.get('/swagger.json', (_req: Request, res: Response) => {
+//   res.setHeader('Content-Type', 'application/json');
+//   res.send(swaggerSpec);
+// });
+
+// Health check
 app.get('/health', (_req: Request, res: Response) => {
   res.json({
-    status: 'ok',
+    status: dbReady ? 'ok' : 'initializing',
     timestamp: new Date().toISOString(),
   });
 });
 
-// ── 404 handler ─────────────────────────────────────
-app.use((_req: Request, res: Response) => {
-  res.status(404).json({ error: 'Not found' });
+// Authentication routes
+app.use('/auth', authRoutes);
+
+// Role-based routes
+// app.use('/nurses', nurseRoutes);
+// app.use('/doctors', doctorRoutes);
+// app.use('/patients', patientRoutes);
+app.use('/admin', adminRoutes);
+
+// ── API Documentation ──────────────────────────────
+app.get('/', (_req: Request, res: Response) => {
+  res.json({
+    name: 'Nova Médica API',
+    version: '1.0.0',
+    description: 'Medical system with RBAC, secure authentication, and patient data management',
+    endpoints: {
+      health: '/health',
+      auth: '/auth',
+      nurses: '/nurses',
+      doctors: '/doctors',
+      patients: '/patients',
+      admin: '/admin',
+      'api-docs': '/api-docs',
+    },
+  });
 });
 
-// ── Error handler (must have 4 args for Express to recognize it) ──
+
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    error: 'Not found',
+    path: _req.path,
+  });
+});
+
+
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  // Log the real error server-side. Never leak stack traces to the client.
-  console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
+  console.error('Error:', err);
+
+
+  const isDevelopment = process.env.NODE_ENV === 'development';
+
+  res.status(500).json({
+    error: 'Internal server error',
+    ...(isDevelopment && { details: err.message, stack: err.stack }),
+  });
 });
 
 export default app;

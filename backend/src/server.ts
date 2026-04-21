@@ -1,4 +1,4 @@
-import { config } from './config';
+import { config } from './configs';
 import app from './app';
 
 const server = app.listen(config.port, () => {
