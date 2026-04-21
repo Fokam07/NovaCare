@@ -10,7 +10,9 @@ RUN npm install && npx prisma generate && chown -R app:app /app
 
 FROM deps AS dev
 COPY --chown=app:app tsconfig.json ./
+COPY --chown=app:app prisma ./prisma
 COPY --chown=app:app src ./src
+RUN npx prisma generate
 USER app
 EXPOSE 3000
 CMD ["npm", "run", "dev"]

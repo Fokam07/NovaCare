@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface User {
   id: string;
@@ -20,12 +20,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [user, setUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem('user');
-    return savedUser ? JSON.parse(savedUser) : null;
+    try {
+      const saved = localStorage.getItem('user');
+      return saved ? JSON.parse(saved) : null;
+    } catch { return null; }
   });
+
   const navigate = useNavigate();
+  const location = useLocation();
 
   const login = (newToken: string, newUser: User) => {
     localStorage.setItem('token', newToken);
@@ -36,18 +40,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.clear();
     setToken(null);
     setUser(null);
     navigate('/login');
   };
 
   useEffect(() => {
-    if (!token && window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+    const publicPaths = ['/login', '/register'];
+    if (!token && !publicPaths.includes(location.pathname)) {
       navigate('/login');
     }
-  }, [token, navigate]);
+  }, [token, location.pathname, navigate]);
 
   return (
     <AuthContext.Provider value={{ token, user, login, logout, isAuthenticated: !!token }}>

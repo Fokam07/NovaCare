@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Mail, Loader2, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
 
 const Login: React.FC = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,6 +20,7 @@ const Login: React.FC = () => {
     try {
       const response = await api.post('/auth/login', { email, password });
       login(response.data.token, response.data.user);
+      navigate('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Connexion impossible. Vérifiez vos identifiants.');
     } finally {
@@ -27,8 +29,8 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="auth-page">
-      <div className="glass-panel card-auth animate-fade">
+    <div className="auth-page animate-fade">
+      <div className="glass-panel card-auth">
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <div style={{ 
             width: '64px', 
@@ -43,11 +45,23 @@ const Login: React.FC = () => {
           }}>
             <Lock color="white" size={32} />
           </div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Bienvenue</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Connectez-vous à votre espace Nova Care</p>
+          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Bienvenue</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Connectez-vous à Nova Care</p>
         </div>
 
-        {error && <div className="error-msg animate-slide" style={{ marginBottom: '1.5rem' }}>{error}</div>}
+        {error && (
+          <div style={{ 
+            background: 'rgba(239, 68, 68, 0.1)', 
+            borderLeft: '4px solid var(--danger)', 
+            padding: '1rem', 
+            borderRadius: '8px',
+            marginBottom: '1.5rem',
+            color: '#fca5a5',
+            fontSize: '0.9rem'
+          }}>
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="input-group">
@@ -56,7 +70,7 @@ const Login: React.FC = () => {
               <Mail className="input-icon" size={20} />
               <input
                 type="email"
-                placeholder="votre@email.com"
+                placeholder="medecin@novacare.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -83,9 +97,7 @@ const Login: React.FC = () => {
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '14px' }} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : (
-              <>
-                Se connecter <ArrowRight size={18} />
-              </>
+              <>Se connecter <ArrowRight size={18} /></>
             )}
           </button>
         </form>
