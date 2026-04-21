@@ -33,13 +33,13 @@ const Login: React.FC = () => {
           <div style={{ 
             width: '64px', 
             height: '64px', 
-            background: 'var(--primary)', 
+            background: 'var(--brand-blue)', 
             borderRadius: '16px', 
             display: 'inline-flex', 
             alignItems: 'center', 
             justifyContent: 'center',
             marginBottom: '1.5rem',
-            boxShadow: '0 8px 16px var(--primary-glow)'
+            boxShadow: '0 8px 16px rgba(15, 61, 142, 0.4)'
           }}>
             <Lock color="white" size={32} />
           </div>
@@ -67,7 +67,7 @@ const Login: React.FC = () => {
           <div className="input-group" style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <label className="input-label" style={{ marginBottom: 0 }}>Mot de passe</label>
-              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--primary)', textDecoration: 'none' }}>Oublié ?</a>
+              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--sky-blue)', textDecoration: 'none' }}>Oublié ?</a>
             </div>
             <div className="input-wrapper">
               <Lock className="input-icon" size={20} />
@@ -91,7 +91,7 @@ const Login: React.FC = () => {
         </form>
 
         <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
+          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--sky-blue)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
         </div>
       </div>
     </div>
