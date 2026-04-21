@@ -1,0 +1,214 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Users ──────────────────────────────────────────
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  nom       String
+  prenom    String
+  role      UserRole
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  patient   Patient?
+  doctor    Doctor?
+  nurse     Nurse?
+  accessLogs AccessLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+enum UserRole {
+  ADMIN
+  DOCTOR
+  NURSE
+  PATIENT
+}
+
+// ── Patients ───────────────────────────────────────
+model Patient {
+  id                String   @id @default(uuid())
+  user_id           String?  @unique
+  sexe              String
+  date_naissance    String   // Encrypted
+  telephone         String   // Encrypted
+  adresse           String   // Encrypted
+  taille            Float?
+  poids             Float?
+  groupe_sanguin    String?
+  allergies         String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  // Relations
+  user              User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  vitalSigns        VitalSigns[]
+  triages           Triage[]
+  consultations     Consultation[]
+
+  @@index([user_id])
+}
+
+// ── Doctors ────────────────────────────────────────
+model Doctor {
+  id            String   @id @default(uuid())
+  user_id       String   @unique
+  specialite    String   // CARDIOLOGY, DERMATOLOGY, etc.
+  numero_ordre  String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // Relations
+  user          User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  triages       Triage[]
+  consultations Consultation[]
+
+  @@index([user_id])
+  @@index([specialite])
+}
+
+// ── Nurses ────────────────────────────────────────
+model Nurse {
+  id        String   @id @default(uuid())
+  user_id   String   @unique
+  service   String   // Service name
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  vitalSigns VitalSigns[]
+  triages   Triage[]
+
+  @@index([user_id])
+  @@index([service])
+}
+
+// ── Vital Signs ────────────────────────────────────
+model VitalSigns {
+  id              String   @id @default(uuid())
+  patient_id      String
+  nurse_id        String
+  poids           Float
+  taille          Float
+  temperature     Float
+  tension         String   // Format: XX/XX, Encrypted
+  date_mesure     DateTime
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  // Relations
+  patient         Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  nurse           Nurse    @relation(fields: [nurse_id], references: [id], onDelete: SetNull)
+
+  @@index([patient_id])
+  @@index([nurse_id])
+  @@index([date_mesure])
+}
+
+// ── Triage ─────────────────────────────────────────
+model Triage {
+  id          String   @id @default(uuid())
+  patient_id  String
+  nurse_id    String
+  doctor_id   String?
+  motif       String
+  urgence     Urgence  @default(NORMAL)
+  status      TriageStatus @default(EN_ATTENTE)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  patient     Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  nurse       Nurse    @relation(fields: [nurse_id], references: [id], onDelete: SetNull)
+  doctor      Doctor?  @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
+  consultation Consultation?
+
+  @@index([patient_id])
+  @@index([nurse_id])
+  @@index([doctor_id])
+  @@index([urgence])
+  @@index([status])
+}
+
+enum Urgence {
+  NORMAL
+  URGENCE
+}
+
+enum TriageStatus {
+  EN_ATTENTE
+  ASSIGNE
+  TERMINE
+}
+
+// ── Consultations ──────────────────────────────────
+model Consultation {
+  id            String   @id @default(uuid())
+  patient_id    String
+  doctor_id     String
+  triage_id     String   @unique
+  diagnostic    String
+  motif         String
+  prescription  String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // Relations
+  patient       Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  doctor        Doctor   @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
+  triage        Triage   @relation(fields: [triage_id], references: [id], onDelete: Cascade)
+  prescriptions Prescription[]
+
+  @@index([patient_id])
+  @@index([doctor_id])
+  @@index([triage_id])
+}
+
+// ── Prescriptions ──────────────────────────────────
+model Prescription {
+  id              String   @id @default(uuid())
+  consultation_id String
+  medicament      String
+  dosage          String
+  duree           String
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  // Relations
+  consultation    Consultation @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
+
+  @@index([consultation_id])
+}
+
+// ── Access Logs (Audit Trail) ──────────────────────
+model AccessLog {
+  id        String   @id @default(uuid())
+  user_id   String?
+  action    String
+  entity    String
+  entity_id String?
+  ip_address String?
+  timestamp DateTime @default(now())
+
+  // Relations
+  user      User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@index([action])
+  @@index([timestamp])
+  @@index([entity])
+}
