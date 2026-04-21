@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
+import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -15,6 +16,7 @@ const App: React.FC = () => {
   return (
     <AuthProvider>
       <Routes>
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -26,7 +28,6 @@ const App: React.FC = () => {
             <Route path="/triage" element={<Triage />} />
             <Route path="/admin/logs" element={<AdminLogs />} />
             <Route path="/profile" element={<DossierMedical />} />
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Route>
 
