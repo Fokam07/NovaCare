@@ -11,7 +11,8 @@ import {
   ClipboardList,
   User as UserIcon,
   Bell,
-  Shield
+  Shield,
+  FileText
 } from 'lucide-react';
 
 const Layout: React.FC = () => {
