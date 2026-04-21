@@ -5,6 +5,7 @@ import {
 } from '../utils/crypto';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { CreateVitalSignsDTO } from '../types';
+import logger from '../utils/logger';
 
 // ── Create Vital Signs ─────────────────────────────
 export async function createVitalSigns(
@@ -34,7 +35,7 @@ export async function createVitalSigns(
 
     return vital ? (decryptVitalSigns(vital as any) as any) : null;
   } catch (error) {
-    console.error('Error creating vital signs:', error);
+    logger.error('Error creating vital signs', { error });
     throw error;
   }
 }
@@ -48,7 +49,7 @@ export async function getVitalSignsById(id: string) {
 
     return result ? (decryptVitalSigns(result as any) as any) : null;
   } catch (error) {
-    console.error('Error fetching vital signs:', error);
+    logger.error('Error fetching vital signs by id', { error });
     return null;
   }
 }
@@ -67,7 +68,7 @@ export async function getPatientVitalSigns(
 
     return result.map(v => decryptVitalSigns(v as any) as any);
   } catch (error) {
-    console.error('Error fetching vital signs:', error);
+    logger.error('Error fetching patient vital signs', { error });
     return [];
   }
 }
@@ -82,7 +83,7 @@ export async function getLatestVitalSigns(patientId: string) {
 
     return result ? (decryptVitalSigns(result as any) as any) : null;
   } catch (error) {
-    console.error('Error fetching latest vital signs:', error);
+    logger.error('Error fetching latest vital signs', { error });
     return null;
   }
 }
@@ -106,7 +107,7 @@ export async function updateVitalSigns(
 
     return updated ? (decryptVitalSigns(updated as any) as any) : null;
   } catch (error) {
-    console.error('Error updating vital signs:', error);
+    logger.error('Error updating vital signs', { error });
     return null;
   }
 }
@@ -145,7 +146,7 @@ export async function getVitalSignsStats(patientId: string) {
       count: vitals.length,
     };
   } catch (error) {
-    console.error('Error fetching vital signs stats:', error);
+    logger.error('Error fetching vital signs stats', { error });
     return null;
   }
 }
@@ -170,7 +171,7 @@ export async function getVitalSignsByDateRange(
 
     return result.map((v: any) => decryptVitalSigns(v as any) as any);
   } catch (error) {
-    console.error('Error fetching vital signs by date:', error);
+    logger.error('Error fetching vital signs by date range', { error });
     return [];
   }
 }

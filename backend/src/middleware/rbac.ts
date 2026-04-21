@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { UserRole, Permission, ROLE_PERMISSIONS } from '../types';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { prisma } from '../db/prisma';
+import logger from '../utils/logger';
 
 export function requireRole(...roles: UserRole[]) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -82,7 +83,7 @@ export function requireResourceOwner(resourceType: 'patient' | 'doctor' | 'nurse
 
       next();
     } catch (error) {
-      console.error('Resource owner check error:', error);
+      logger.error('Resource owner check error', { error });
       res.status(500).json({ error: 'Authorization check failed' });
     }
   };

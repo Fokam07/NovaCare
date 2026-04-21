@@ -1,21 +1,20 @@
 import { config } from './configs';
 import app from './app';
+import logger from './utils/logger';
 
 const server = app.listen(config.port, () => {
-  console.log(
-    `[${config.env}] écoute sur http://localhost:${config.port}`,
-  );
+  logger.info(`écoute sur http://localhost:${config.port}`);
 });
 
 const shutdown = (signal: string) => {
-  console.log(`${signal} reçu, fermeture du serveur...`);
+  logger.warn(`${signal} reçu, fermeture du serveur...`);
   server.close(() => {
-    console.log('Server closed');
+    logger.info('Server closed');
     process.exit(0);
   });
 
   setTimeout(() => {
-    console.error('fermeture forcée après 10 secondes');
+    logger.error('fermeture forcée après 10 secondes');
     process.exit(1);
   }, 10_000).unref();
 };

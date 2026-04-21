@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 // ── Create Consultation ────────────────────────────
 export async function createConsultation(
@@ -37,7 +38,7 @@ export async function createConsultation(
 
     return consultation;
   } catch (error) {
-    console.error('Error creating consultation:', error);
+    logger.error('Error creating consultation', { error });
     throw error;
   }
 }
@@ -54,7 +55,7 @@ export async function getConsultationById(id: string) {
       },
     });
   } catch (error) {
-    console.error('Error fetching consultation:', error);
+    logger.error('Error fetching consultation', { error });
     return null;
   }
 }
@@ -72,7 +73,7 @@ export async function getConsultationWithDetails(id: string) {
       },
     });
   } catch (error) {
-    console.error('Error fetching consultation details:', error);
+    logger.error('Error fetching consultation details', { error });
     return null;
   }
 }
@@ -89,7 +90,7 @@ export async function getPatientConsultations(patientId: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching patient consultations:', error);
+    logger.error('Error fetching patient consultations', { error });
     return [];
   }
 }
@@ -106,7 +107,7 @@ export async function getDoctorConsultations(doctorId: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching doctor consultations:', error);
+    logger.error('Error fetching doctor consultations', { error });
     return [];
   }
 }
@@ -118,7 +119,7 @@ export async function getDoctorConsultationCount(doctorId: string): Promise<numb
       where: { doctor_id: doctorId },
     });
   } catch (error) {
-    console.error('Error counting doctor consultations:', error);
+    logger.error('Error counting doctor consultations', { error });
     return 0;
   }
 }
@@ -149,7 +150,7 @@ export async function updateConsultation(
 
     return consultation;
   } catch (error) {
-    console.error('Error updating consultation:', error);
+    logger.error('Error updating consultation', { error });
     throw error;
   }
 }
@@ -190,7 +191,7 @@ export async function createPrescription(
 
     return prescription;
   } catch (error) {
-    console.error('Error creating prescription:', error);
+    logger.error('Error creating prescription', { error });
     throw error;
   }
 }
@@ -203,7 +204,7 @@ export async function getConsultationPrescriptions(consultationId: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching prescriptions:', error);
+    logger.error('Error fetching prescriptions', { error });
     return [];
   }
 }
@@ -219,7 +220,7 @@ export async function getPatientPrescriptions(patientId: string) {
 
     return consultations.flatMap((c: any) => c.prescriptions);
   } catch (error) {
-    console.error('Error fetching patient prescriptions:', error);
+    logger.error('Error fetching patient prescriptions', { error });
     return [];
   }
 }
@@ -238,7 +239,7 @@ export async function getConsultationStats() {
 
     return { total, thisMonth };
   } catch (error) {
-    console.error('Error fetching consultation stats:', error);
+    logger.error('Error fetching consultation stats', { error });
     return {};
   }
 }

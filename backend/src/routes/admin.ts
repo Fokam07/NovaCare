@@ -4,6 +4,7 @@ import { requireAdmin } from '../middleware/rbac';
 import * as userService from '../services/users';
 import { getUserAccessHistory, getAllAccessLogs, getSuspiciousActivity, logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { UserRole } from '../types';
+import logger from '../utils/logger';
 
 const router = Router();
 
@@ -39,7 +40,7 @@ router.post('/users', async (req: Request, res: Response) => {
       res.status(409).json({ error: 'Email already in use' });
       return;
     }
-    console.error('Create user error:', error);
+    logger.error('Create user error', { error });
     res.status(500).json({ error: 'Failed to create user' });
   }
 });
@@ -50,7 +51,7 @@ router.get('/users', async (_req: Request, res: Response) => {
     const users = await userService.getAllUsers();
     res.json({ data: users });
   } catch (error) {
-    console.error('Get users error:', error);
+    logger.error('Get users error', { error });
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -67,7 +68,7 @@ router.get('/users/:id', async (req: Request, res: Response) => {
 
     res.json({ data: user });
   } catch (error) {
-    console.error('Get user error:', error);
+    logger.error('Get user error', { error });
     res.status(500).json({ error: 'Failed to fetch user' });
   }
 });
@@ -92,7 +93,7 @@ router.put('/users/:id', async (req: Request, res: Response) => {
 
     res.json({ data: user });
   } catch (error) {
-    console.error('Update user error:', error);
+    logger.error('Update user error', { error });
     res.status(500).json({ error: 'Failed to update user' });
   }
 });
@@ -103,7 +104,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
     await userService.deleteUser(req.params.id as string, req.ipAddress ?? 'unknown');
     res.json({ message: 'User deleted successfully' });
   } catch (error) {
-    console.error('Delete user error:', error);
+    logger.error('Delete user error', { error });
     res.status(500).json({ error: 'Failed to delete user' });
   }
 });
@@ -114,7 +115,7 @@ router.get('/users/role/:role', async (req: Request, res: Response) => {
     const users = await userService.getUsersByRole(req.params.role as UserRole);
     res.json({ data: users });
   } catch (error) {
-    console.error('Get users by role error:', error);
+    logger.error('Get users by role error', { error });
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -129,7 +130,7 @@ router.get('/access-logs', async (req: Request, res: Response) => {
 
     res.json({ data: logs });
   } catch (error) {
-    console.error('Get access logs error:', error);
+    logger.error('Get access logs error', { error });
     res.status(500).json({ error: 'Failed to fetch access logs' });
   }
 });
@@ -141,7 +142,7 @@ router.get('/access-logs/user/:userId', async (req: Request, res: Response) => {
     const logs = await getUserAccessHistory(req.params.userId as string, limit);
     res.json({ data: logs });
   } catch (error) {
-    console.error('Get user history error:', error);
+    logger.error('Get user history error', { error });
     res.status(500).json({ error: 'Failed to fetch user history' });
   }
 });
@@ -156,7 +157,7 @@ router.get('/suspicious-activity', async (req: Request, res: Response) => {
 
     res.json({ data: suspicious });
   } catch (error) {
-    console.error('Get suspicious activity error:', error);
+    logger.error('Get suspicious activity error', { error });
     res.status(500).json({ error: 'Failed to fetch suspicious activity' });
   }
 });

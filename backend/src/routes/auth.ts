@@ -7,6 +7,7 @@ import { isValidEmail } from '../utils/validation';
 import { authMiddleware, refreshMiddleware, ipCaptureMiddleware, REFRESH_TOKEN_TTL } from '../middleware/auth';
 import { UserRole } from '../types';
 import { config } from '../configs';
+import logger from '../utils/logger';
 
 const router = Router();
 
@@ -78,7 +79,7 @@ router.post('/register', ipCaptureMiddleware, async (req: Request, res: Response
       res.status(409).json({ error: 'Email already in use' });
       return;
     }
-    console.error('Register error:', error);
+    logger.error('Register error', { error });
     res.status(500).json({ error: 'Registration failed' });
   }
 });
@@ -107,7 +108,7 @@ router.post('/login', ipCaptureMiddleware, async (req: Request, res: Response) =
       res.status(401).json({ error: 'Invalid email or password' });
       return;
     }
-    console.error('Login error:', error);
+    logger.error('Login error', { error });
     res.status(500).json({ error: 'Login failed' });
   }
 });
@@ -132,7 +133,7 @@ router.post('/refresh', refreshMiddleware, async (req: Request, res: Response) =
     res.cookie('refreshToken', req.newRefreshToken!, refreshCookieOptions());
     res.json({ accessToken });
   } catch (error) {
-    console.error('Refresh error:', error);
+    logger.error('Refresh error', { error });
     res.status(500).json({ error: 'Token refresh failed' });
   }
 });
@@ -149,7 +150,7 @@ router.post('/logout', authMiddleware, async (req: Request, res: Response) => {
     res.clearCookie('refreshToken', { path: '/auth/refresh' });
     res.json({ message: 'Logout successful' });
   } catch (error) {
-    console.error('Logout error:', error);
+    logger.error('Logout error', { error });
     res.status(500).json({ error: 'Logout failed' });
   }
 });
@@ -184,7 +185,7 @@ router.post('/change-password', authMiddleware, ipCaptureMiddleware, async (req:
       res.status(401).json({ error: 'Current password is incorrect' });
       return;
     }
-    console.error('Change password error:', error);
+    logger.error('Change password error', { error });
     res.status(500).json({ error: 'Failed to change password' });
   }
 });

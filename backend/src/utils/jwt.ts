@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { JWTPayload, UserRole } from '../types';
 import { config } from '../configs';
+import logger from './logger';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 const JWT_EXPIRATION = '24h';
@@ -38,7 +39,7 @@ export function verifyToken(token: string): JWTPayload | null {
 
     return decoded;
   } catch (error) {
-    console.error('Token verification failed:', error);
+    logger.error('Token verification failed', { error });
     return null;
   }
 }

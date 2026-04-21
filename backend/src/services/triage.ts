@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 // ── Create Triage ────────────────────────────────
 export async function createTriage(
@@ -23,7 +24,7 @@ export async function createTriage(
     await logAccess(nurseId, AUDIT_ACTIONS.TRIAGE_CREATED, 'triage', ipAddress);
     return triage;
   } catch (error) {
-    console.error('Error creating triage:', error);
+    logger.error('Error creating triage', { error });
     throw error;
   }
 }
@@ -40,7 +41,7 @@ export async function getTriageById(id: string) {
       },
     });
   } catch (error) {
-    console.error('Error fetching triage:', error);
+    logger.error('Error fetching triage', { error });
     return null;
   }
 }
@@ -57,7 +58,7 @@ export async function getPatientTriages(patientId: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching patient triages:', error);
+    logger.error('Error fetching patient triages', { error });
     return [];
   }
 }
@@ -72,7 +73,7 @@ export async function getLatestTriageForPatient(patientId: string) {
 
     return (result as any) || null;
   } catch (error) {
-    console.error('Error fetching latest triage:', error);
+    logger.error('Error fetching latest triage', { error });
     return null;
   }
 }
@@ -92,7 +93,7 @@ export async function getUnassignedTriages() {
       orderBy: [{ urgence: 'desc' }, { created_at: 'asc' }],
     });
   } catch (error) {
-    console.error('Error fetching unassigned triages:', error);
+    logger.error('Error fetching unassigned triages', { error });
     return [];
   }
 }
@@ -110,7 +111,7 @@ export async function getUrgentTriages() {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching urgent triages:', error);
+    logger.error('Error fetching urgent triages', { error });
     return [];
   }
 }
@@ -128,7 +129,7 @@ export async function getDoctorTriages(doctorId: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching doctor triages:', error);
+    logger.error('Error fetching doctor triages', { error });
     return [];
   }
 }
@@ -161,7 +162,7 @@ export async function assignDoctorToTriage(
 
     return triage;
   } catch (error) {
-    console.error('Error assigning doctor to triage:', error);
+    logger.error('Error assigning doctor to triage', { error });
     throw error;
   }
 }
@@ -177,7 +178,7 @@ export async function completeTriageStatus(
       data: { status: 'TERMINE' },
     });
   } catch (error) {
-    console.error('Error completing triage:', error);
+    logger.error('Error completing triage', { error });
     throw error;
   }
 }
@@ -193,7 +194,7 @@ export async function getTriageStats() {
 
     return { total, pending, assigned, completed, urgent };
   } catch (error) {
-    console.error('Error fetching triage stats:', error);
+    logger.error('Error fetching triage stats', { error });
     return {};
   }
 }

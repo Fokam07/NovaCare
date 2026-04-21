@@ -1,6 +1,7 @@
 import { prisma } from '../db/prisma';
 import { hashPassword, comparePassword } from '../utils/password';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 // ── Create User ────────────────────────────────────
 export async function createUser(
@@ -55,7 +56,7 @@ export async function authenticateUser(email: string, password: string, ipAddres
 
     return user;
   } catch (error) {
-    console.error('Error authenticating user:', error);
+    logger.error('Error authenticating user', { error });
     throw error;
   }
 }
@@ -65,7 +66,7 @@ export async function getUserByEmail(email: string) {
   try {
     return await prisma.user.findUnique({ where: { email } });
   } catch (error) {
-    console.error('Error fetching user:', error);
+    logger.error('Error fetching user by email', { error });
     return null;
   }
 }
@@ -75,7 +76,7 @@ export async function getUserById(id: string) {
   try {
     return await prisma.user.findUnique({ where: { id } });
   } catch (error) {
-    console.error('Error fetching user:', error);
+    logger.error('Error fetching user by id', { error });
     return null;
   }
 }
@@ -87,7 +88,7 @@ export async function getAllUsers() {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching users:', error);
+    logger.error('Error fetching users', { error });
     return [];
   }
 }
@@ -100,7 +101,7 @@ export async function getUsersByRole(role: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching users by role:', error);
+    logger.error('Error fetching users by role', { error });
     return [];
   }
 }
@@ -120,7 +121,7 @@ export async function updateUser(
     await logAccess(id, AUDIT_ACTIONS.USER_UPDATED, `users:${id}`, ipAddress);
     return user;
   } catch (error) {
-    console.error('Error updating user:', error);
+    logger.error('Error updating user', { error });
     throw error;
   }
 }
@@ -132,7 +133,7 @@ export async function deleteUser(id: string, ipAddress: string): Promise<boolean
     await logAccess(id, AUDIT_ACTIONS.USER_DELETED, `users:${id}`, ipAddress);
     return true;
   } catch (error) {
-    console.error('Error deleting user:', error);
+    logger.error('Error deleting user', { error });
     return false;
   }
 }
@@ -168,7 +169,7 @@ export async function changePassword(
     await logAccess(id, AUDIT_ACTIONS.USER_UPDATED, `users:${id}`, ipAddress);
     return true;
   } catch (error) {
-    console.error('Error changing password:', error);
+    logger.error('Error changing password', { error });
     throw error;
   }
 }
@@ -187,7 +188,7 @@ export async function countUsersByRole() {
 
     return counts;
   } catch (error) {
-    console.error('Error counting users:', error);
+    logger.error('Error counting users', { error });
     return {};
   }
 }

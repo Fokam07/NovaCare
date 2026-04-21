@@ -8,6 +8,7 @@ import * as nursesService from '../services/nurses';
 import { CreatePatientDTO } from '../types';
 import { isValidDate, isValidPhoneNumber, isValidWeight, isValidHeight, isValidTemperature, isValidTension } from '../utils/validation';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 const router = Router();
 
@@ -31,7 +32,7 @@ router.get('/profile', async (req: Request, res: Response) => {
       data: details,
     });
   } catch (error) {
-    console.error('Get nurse profile error:', error);
+    logger.error('Get nurse profile error', { error });
     res.status(500).json({ error: 'Failed to fetch profile' });
   }
 });
@@ -53,7 +54,7 @@ router.get('/workload', async (req: Request, res: Response) => {
       data: activities,
     });
   } catch (error) {
-    console.error('Get workload error:', error);
+    logger.error('Get workload error', { error });
     res.status(500).json({ error: 'Failed to fetch workload' });
   }
 });
@@ -63,7 +64,6 @@ router.post('/patients', async (req: Request, res: Response) => {
   try {
     const { sexe, date_naissance, telephone, adresse } = req.body;
 
-    // Validate input
     if (!sexe || !date_naissance || !telephone || !adresse) {
       res.status(400).json({ error: 'Missing required fields' });
       return;
@@ -80,12 +80,7 @@ router.post('/patients', async (req: Request, res: Response) => {
     }
 
     const patient = await patientService.createPatient(
-      {
-        sexe,
-        date_naissance,
-        telephone,
-        adresse,
-      },
+      { sexe, date_naissance, telephone, adresse },
       undefined,
       req.ip || 'unknown',
     );
@@ -100,7 +95,7 @@ router.post('/patients', async (req: Request, res: Response) => {
       data: patient,
     });
   } catch (error) {
-    console.error('Create patient error:', error);
+    logger.error('Create patient error', { error });
     res.status(500).json({ error: 'Failed to create patient' });
   }
 });
@@ -115,7 +110,7 @@ router.get('/patients', async (_req: Request, res: Response) => {
       data: patients,
     });
   } catch (error) {
-    console.error('Get patients error:', error);
+    logger.error('Get patients error', { error });
     res.status(500).json({ error: 'Failed to fetch patients' });
   }
 });
@@ -138,7 +133,7 @@ router.get('/patients/:id', async (req: Request, res: Response) => {
       data: patient,
     });
   } catch (error) {
-    console.error('Get patient error:', error);
+    logger.error('Get patient error', { error });
     res.status(500).json({ error: 'Failed to fetch patient' });
   }
 });
@@ -176,7 +171,7 @@ router.put('/patients/:id', async (req: Request, res: Response) => {
       data: patient,
     });
   } catch (error) {
-    console.error('Update patient error:', error);
+    logger.error('Update patient error', { error });
     res.status(500).json({ error: 'Failed to update patient' });
   }
 });
@@ -191,7 +186,6 @@ router.post('/vital-signs', async (req: Request, res: Response) => {
       return;
     }
 
-    // Validate vital signs
     if (!isValidWeight(poids)) {
       res.status(400).json({ error: 'Invalid weight value' });
       return;
@@ -235,7 +229,7 @@ router.post('/vital-signs', async (req: Request, res: Response) => {
       data: vitalSigns,
     });
   } catch (error) {
-    console.error('Create vital signs error:', error);
+    logger.error('Create vital signs error', { error });
     res.status(500).json({ error: 'Failed to record vital signs' });
   }
 });
@@ -251,7 +245,7 @@ router.get('/vital-signs/patient/:patientId', async (req: Request, res: Response
       data: vitalSigns,
     });
   } catch (error) {
-    console.error('Get vital signs error:', error);
+    logger.error('Get vital signs error', { error });
     res.status(500).json({ error: 'Failed to fetch vital signs' });
   }
 });
@@ -290,7 +284,7 @@ router.post('/triage', async (req: Request, res: Response) => {
       data: triage,
     });
   } catch (error) {
-    console.error('Create triage error:', error);
+    logger.error('Create triage error', { error });
     res.status(500).json({ error: 'Failed to create triage' });
   }
 });
@@ -306,7 +300,7 @@ router.get('/triage/patient/:patientId', async (req: Request, res: Response) => 
       data: triages,
     });
   } catch (error) {
-    console.error('Get triages error:', error);
+    logger.error('Get triages error', { error });
     res.status(500).json({ error: 'Failed to fetch triages' });
   }
 });

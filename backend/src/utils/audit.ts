@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { AccessLog } from '../types';
+import logger from './logger';
 
 export async function logAccess(
   userId: string | undefined,
@@ -12,7 +13,7 @@ export async function logAccess(
       data: { user_id: userId || null, action, entity, ip_address: ipAddress, timestamp: new Date() },
     });
   } catch (error) {
-    console.error('Error logging access:', error);
+    logger.error('Error logging access', { error });
   }
 }
 

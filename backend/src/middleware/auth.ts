@@ -3,6 +3,7 @@ import { extractToken, verifyAccessToken, generateRefreshToken, verifyRefreshTok
 import { JWTPayload } from '../types';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { hasRefreshToken, revokeRefreshToken, saveRefreshToken } from '../utils/tokenStore';
+import logger from '../utils/logger';
 
 export const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // seconds
 
@@ -106,14 +107,11 @@ export function requestLoggingMiddleware(
   res.on('finish', () => {
     const duration = Date.now() - start;
     const status = res.statusCode;
-    const user = req.user?.email || 'anonymous';
+    const user = req.user?.email ?? 'anonymous';
 
-    const logColor =
-      status >= 500 ? '🔴' : status >= 400 ? '🟡' : status >= 300 ? '🔵' : '🟢';
+    const level = status >= 500 ? 'error' : status >= 400 ? 'warn' : 'http';
 
-    console.log(
-      `${logColor} [${new Date().toISOString()}] ${req.method} ${req.path} - ${status} (${duration}ms) - ${user}`,
-    );
+    logger[level](`${req.method} ${req.path} ${status} ${duration}ms`, { user });
   });
 
   next();

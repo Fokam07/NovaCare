@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 // ── Create Doctor ────────────────────────────────
 export async function createDoctor(
@@ -21,7 +22,7 @@ export async function createDoctor(
     await logAccess(userId, AUDIT_ACTIONS.USER_CREATED, 'doctors', ipAddress);
     return doctor;
   } catch (error) {
-    console.error('Error creating doctor:', error);
+    logger.error('Error creating doctor', { error });
     throw error;
   }
 }
@@ -34,7 +35,7 @@ export async function getDoctorById(id: string) {
       include: { user: true },
     });
   } catch (error) {
-    console.error('Error fetching doctor:', error);
+    logger.error('Error fetching doctor by id', { error });
     return null;
   }
 }
@@ -47,7 +48,7 @@ export async function getDoctorByUserId(userId: string) {
       include: { user: true },
     });
   } catch (error) {
-    console.error('Error fetching doctor:', error);
+    logger.error('Error fetching doctor by userId', { error });
     return null;
   }
 }
@@ -60,7 +61,7 @@ export async function getAllDoctors() {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching doctors:', error);
+    logger.error('Error fetching doctors', { error });
     return [];
   }
 }
@@ -74,7 +75,7 @@ export async function getDoctorsBySpecialty(specialty: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching doctors by specialty:', error);
+    logger.error('Error fetching doctors by specialty', { error });
     return [];
   }
 }
@@ -97,7 +98,7 @@ export async function getDoctorWorkload(doctorId: string) {
       total_workload: triages + consultations,
     };
   } catch (error) {
-    console.error('Error fetching doctor workload:', error);
+    logger.error('Error fetching doctor workload', { error });
     return {};
   }
 }
@@ -118,7 +119,7 @@ export async function getAllDoctorsWorkload() {
 
     return workloads;
   } catch (error) {
-    console.error('Error fetching all doctors workload:', error);
+    logger.error('Error fetching all doctors workload', { error });
     return [];
   }
 }
@@ -139,7 +140,7 @@ export async function updateDoctor(
     await logAccess(doctor.user_id, AUDIT_ACTIONS.USER_UPDATED, `doctors:${id}`, ipAddress);
     return doctor;
   } catch (error) {
-    console.error('Error updating doctor:', error);
+    logger.error('Error updating doctor', { error });
     throw error;
   }
 }
@@ -151,7 +152,7 @@ export async function deleteDoctor(id: string, ipAddress: string): Promise<boole
     await logAccess(doctor.user_id, AUDIT_ACTIONS.USER_DELETED, `doctors:${id}`, ipAddress);
     return true;
   } catch (error) {
-    console.error('Error deleting doctor:', error);
+    logger.error('Error deleting doctor', { error });
     return false;
   }
 }
@@ -177,7 +178,7 @@ export async function getDoctorWithDetails(doctorId: string) {
     });
     return doctor;
   } catch (error) {
-    console.error('Error fetching doctor with details:', error);
+    logger.error('Error fetching doctor with details', { error });
     return null;
   }
 }
@@ -187,7 +188,7 @@ export async function getDoctorCount(): Promise<number> {
   try {
     return await prisma.doctor.count();
   } catch (error) {
-    console.error('Error counting doctors:', error);
+    logger.error('Error counting doctors', { error });
     return 0;
   }
 }

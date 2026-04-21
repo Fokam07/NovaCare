@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 import { testConnection } from './db/prisma';
+import logger from './utils/logger';
 import {
   corsOptions,
   helmetConfig,
@@ -27,9 +28,9 @@ async function initializeDatabase() {
   try {
     await testConnection();
     dbReady = true;
-    console.log('✅ Database initialized');
+    logger.info('Database initialized');
   } catch (error) {
-    console.error('❌ Database initialization failed:', error);
+    logger.error('Database initialization failed', { error });
     process.exit(1);
   }
 }
@@ -122,7 +123,7 @@ app.use((_req: Request, res: Response) => {
 
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('Error:', err);
+  logger.error(err.message, { stack: err.stack });
 
 
   const isDevelopment = process.env.NODE_ENV === 'development';

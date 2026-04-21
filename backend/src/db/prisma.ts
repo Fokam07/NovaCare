@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import logger from '../utils/logger';
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
@@ -16,10 +17,10 @@ if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 export async function testConnection(): Promise<boolean> {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    console.log('✅ Database connection successful');
+    logger.info('Database connection successful');
     return true;
   } catch (error) {
-    console.error('❌ Database connection failed:', error);
+    logger.error('Database connection failed', { error });
     return false;
   }
 }

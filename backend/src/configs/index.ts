@@ -44,7 +44,7 @@ if (!parsed.success) {
     .map((issue: any) => `  • ${issue.path.join('.')}: ${issue.message}`)
     .join('\n');
 
-  console.error('Invalid environment variables:\n' + errors);
+  process.stderr.write('Invalid environment variables:\n' + errors + '\n');
   process.exit(1);
 }
 

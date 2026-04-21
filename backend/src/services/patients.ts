@@ -5,6 +5,7 @@ import {
 } from '../utils/crypto';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { CreatePatientDTO } from '../types';
+import logger from '../utils/logger';
 
 // ── Create Patient ────────────────────────────────
 export async function createPatient(
@@ -26,7 +27,7 @@ export async function createPatient(
 
     return decryptPatientData(patient as any) as any;
   } catch (error) {
-    console.error('Error creating patient:', error);
+    logger.error('Error creating patient', { error });
     throw error;
   }
 }
@@ -40,7 +41,7 @@ export async function getPatientById(id: string) {
 
     return patient ? (decryptPatientData(patient as any) as any) : null;
   } catch (error) {
-    console.error('Error fetching patient:', error);
+    logger.error('Error fetching patient by id', { error });
     return null;
   }
 }
@@ -54,7 +55,7 @@ export async function getPatientByUserId(userId: string) {
 
     return patient ? (decryptPatientData(patient as any) as any) : null;
   } catch (error) {
-    console.error('Error fetching patient:', error);
+    logger.error('Error fetching patient by userId', { error });
     return null;
   }
 }
@@ -68,7 +69,7 @@ export async function getAllPatients() {
 
     return patients.map(p => decryptPatientData(p as any) as any);
   } catch (error) {
-    console.error('Error fetching all patients:', error);
+    logger.error('Error fetching all patients', { error });
     return [];
   }
 }
@@ -92,7 +93,7 @@ export async function updatePatient(
 
     return updated ? (decryptPatientData(updated as any) as any) : null;
   } catch (error) {
-    console.error('Error updating patient:', error);
+    logger.error('Error updating patient', { error });
     return null;
   }
 }
@@ -104,7 +105,7 @@ export async function deletePatient(id: string, ipAddress: string): Promise<bool
     await logAccess(undefined, AUDIT_ACTIONS.USER_DELETED, `patients:${id}`, ipAddress);
     return true;
   } catch (error) {
-    console.error('Error deleting patient:', error);
+    logger.error('Error deleting patient', { error });
     return false;
   }
 }
@@ -142,7 +143,7 @@ export async function searchPatients(searchTerm: string) {
 
     return patients.map(p => decryptPatientData(p as any) as any);
   } catch (error) {
-    console.error('Error searching patients:', error);
+    logger.error('Error searching patients', { error });
     return [];
   }
 }
@@ -156,7 +157,7 @@ export async function getPatientWithData(id: string) {
         user: true,
         vitalSigns: { orderBy: { date_mesure: 'desc' }, take: 10 },
         triages: { orderBy: { created_at: 'desc' }, take: 5 },
-        consultations: { 
+        consultations: {
           include: { prescriptions: true },
           orderBy: { created_at: 'desc' },
           take: 5,
@@ -176,7 +177,7 @@ export async function getPatientWithData(id: string) {
       user: patient.user,
     };
   } catch (error) {
-    console.error('Error fetching patient with data:', error);
+    logger.error('Error fetching patient with data', { error });
     return null;
   }
 }
@@ -186,7 +187,7 @@ export async function getPatientCount(): Promise<number> {
   try {
     return await prisma.patient.count();
   } catch (error) {
-    console.error('Error counting patients:', error);
+    logger.error('Error counting patients', { error });
     return 0;
   }
 }

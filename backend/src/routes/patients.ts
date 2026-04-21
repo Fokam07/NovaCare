@@ -6,6 +6,7 @@ import * as vitalSignsService from '../services/vital-signs';
 import * as consultationService from '../services/consultations';
 import * as triageService from '../services/triage';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 const router = Router();
 
@@ -29,7 +30,7 @@ router.get('/profile', async (req: Request, res: Response) => {
       data: patient,
     });
   } catch (error) {
-    console.error('Get profile error:', error);
+    logger.error('Get profile error', { error });
     res.status(500).json({ error: 'Failed to fetch profile' });
   }
 });
@@ -57,7 +58,7 @@ router.get('/vital-signs', async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error('Get vital signs error:', error);
+    logger.error('Get vital signs error', { error });
     res.status(500).json({ error: 'Failed to fetch vital signs' });
   }
 });
@@ -79,7 +80,7 @@ router.get('/vital-signs/stats', async (req: Request, res: Response) => {
       data: stats,
     });
   } catch (error) {
-    console.error('Get stats error:', error);
+    logger.error('Get vital signs stats error', { error });
     res.status(500).json({ error: 'Failed to fetch statistics' });
   }
 });
@@ -103,7 +104,7 @@ router.get('/consultations', async (req: Request, res: Response) => {
       data: consultations,
     });
   } catch (error) {
-    console.error('Get consultations error:', error);
+    logger.error('Get consultations error', { error });
     res.status(500).json({ error: 'Failed to fetch consultations' });
   }
 });
@@ -112,16 +113,13 @@ router.get('/consultations', async (req: Request, res: Response) => {
 router.get('/consultations/:consultationId', async (req: Request, res: Response) => {
   try {
     const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
-    const consultation = await consultationService.getConsultationWithDetails(
-      consultationId,
-    );
+    const consultation = await consultationService.getConsultationWithDetails(consultationId);
 
     if (!consultation) {
       res.status(404).json({ error: 'Consultation not found' });
       return;
     }
 
-    // Verify patient owns this consultation
     const patient = await patientService.getPatientByUserId(req.user!.id);
     if (!patient || consultation.patient_id !== patient.id) {
       res.status(403).json({ error: 'Unauthorized' });
@@ -133,7 +131,7 @@ router.get('/consultations/:consultationId', async (req: Request, res: Response)
       data: consultation,
     });
   } catch (error) {
-    console.error('Get consultation error:', error);
+    logger.error('Get consultation error', { error });
     res.status(500).json({ error: 'Failed to fetch consultation' });
   }
 });
@@ -157,7 +155,7 @@ router.get('/prescriptions', async (req: Request, res: Response) => {
       data: prescriptions,
     });
   } catch (error) {
-    console.error('Get prescriptions error:', error);
+    logger.error('Get prescriptions error', { error });
     res.status(500).json({ error: 'Failed to fetch prescriptions' });
   }
 });
@@ -179,7 +177,7 @@ router.get('/triages', async (req: Request, res: Response) => {
       data: triages,
     });
   } catch (error) {
-    console.error('Get triages error:', error);
+    logger.error('Get triages error', { error });
     res.status(500).json({ error: 'Failed to fetch triages' });
   }
 });
@@ -203,7 +201,7 @@ router.get('/medical-data', async (req: Request, res: Response) => {
       data,
     });
   } catch (error) {
-    console.error('Get medical data error:', error);
+    logger.error('Get medical data error', { error });
     res.status(500).json({ error: 'Failed to fetch medical data' });
   }
 });

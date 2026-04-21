@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import logger from '../utils/logger';
 
 // ── Create Nurse ────────────────────────────────
 export async function createNurse(
@@ -19,7 +20,7 @@ export async function createNurse(
     await logAccess(userId, AUDIT_ACTIONS.USER_CREATED, 'nurses', ipAddress);
     return nurse;
   } catch (error) {
-    console.error('Error creating nurse:', error);
+    logger.error('Error creating nurse', { error });
     throw error;
   }
 }
@@ -32,7 +33,7 @@ export async function getNurseById(id: string) {
       include: { user: true },
     });
   } catch (error) {
-    console.error('Error fetching nurse:', error);
+    logger.error('Error fetching nurse by id', { error });
     return null;
   }
 }
@@ -45,7 +46,7 @@ export async function getNurseByUserId(userId: string) {
       include: { user: true },
     });
   } catch (error) {
-    console.error('Error fetching nurse:', error);
+    logger.error('Error fetching nurse by userId', { error });
     return null;
   }
 }
@@ -58,7 +59,7 @@ export async function getAllNurses() {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching nurses:', error);
+    logger.error('Error fetching nurses', { error });
     return [];
   }
 }
@@ -72,7 +73,7 @@ export async function getNursesByService(service: string) {
       orderBy: { created_at: 'desc' },
     });
   } catch (error) {
-    console.error('Error fetching nurses by service:', error);
+    logger.error('Error fetching nurses by service', { error });
     return [];
   }
 }
@@ -95,7 +96,7 @@ export async function getNurseWorkload(nurseId: string) {
       total_workload: vitalSigns + triages,
     };
   } catch (error) {
-    console.error('Error fetching nurse workload:', error);
+    logger.error('Error fetching nurse workload', { error });
     return {};
   }
 }
@@ -116,7 +117,7 @@ export async function getAllNursesWorkload() {
 
     return workloads;
   } catch (error) {
-    console.error('Error fetching all nurses workload:', error);
+    logger.error('Error fetching all nurses workload', { error });
     return [];
   }
 }
@@ -141,7 +142,7 @@ export async function getNurseActivities(nurseId: string) {
       triages,
     };
   } catch (error) {
-    console.error('Error fetching nurse activities:', error);
+    logger.error('Error fetching nurse activities', { error });
     return { vital_signs: [], triages: [] };
   }
 }
@@ -162,7 +163,7 @@ export async function updateNurse(
     await logAccess(nurse.user_id, AUDIT_ACTIONS.USER_UPDATED, `nurses:${id}`, ipAddress);
     return nurse;
   } catch (error) {
-    console.error('Error updating nurse:', error);
+    logger.error('Error updating nurse', { error });
     throw error;
   }
 }
@@ -174,7 +175,7 @@ export async function deleteNurse(id: string, ipAddress: string): Promise<boolea
     await logAccess(nurse.user_id, AUDIT_ACTIONS.USER_DELETED, `nurses:${id}`, ipAddress);
     return true;
   } catch (error) {
-    console.error('Error deleting nurse:', error);
+    logger.error('Error deleting nurse', { error });
     return false;
   }
 }
@@ -200,7 +201,7 @@ export async function getNurseWithDetails(nurseId: string) {
     });
     return nurse;
   } catch (error) {
-    console.error('Error fetching nurse with details:', error);
+    logger.error('Error fetching nurse with details', { error });
     return null;
   }
 }
@@ -210,7 +211,7 @@ export async function getNurseCount(): Promise<number> {
   try {
     return await prisma.nurse.count();
   } catch (error) {
-    console.error('Error counting nurses:', error);
+    logger.error('Error counting nurses', { error });
     return 0;
   }
 }
