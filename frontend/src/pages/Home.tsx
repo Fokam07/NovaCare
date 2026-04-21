@@ -1,18 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  User, 
-  Stethoscope, 
-  Activity, 
-  Zap, 
-  Lock, 
-  EyeOff, 
-  FileText, 
-  History, 
-  Users, 
-  Heart, 
-  CheckCircle2, 
+import {
+  ShieldCheck,
+  User,
+  Stethoscope,
+  Activity,
+  Zap,
+  Lock,
+  EyeOff,
+  FileText,
+  History,
+  Users,
+  Heart,
+  CheckCircle2,
   ArrowRight,
   Menu,
   X,
@@ -29,8 +29,8 @@ const Home: React.FC = () => {
   return (
     <div className="landing-page" style={{ background: '#f8fafc', color: '#1e293b', minHeight: '100vh', fontFamily: 'var(--font-main)' }}>
       {/* ── Navbar ────────────────────────────────────────── */}
-      <nav style={{ 
-        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.9)', 
+      <nav style={{
+        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.9)',
         backdropFilter: 'blur(10px)', borderBottom: '1px solid #e2e8f0', zIndex: 1000,
         padding: '1rem 0'
       }}>
@@ -63,14 +63,14 @@ const Home: React.FC = () => {
       </nav>
 
       {/* ── Hero Section ───────────────────────────────────── */}
-      <header style={{ 
-        padding: '160px 2rem 100px', 
+      <header style={{
+        padding: '160px 2rem 100px',
         background: 'radial-gradient(circle at top right, rgba(42, 168, 224, 0.05), transparent), radial-gradient(circle at bottom left, rgba(38, 191, 165, 0.05), transparent)',
         textAlign: 'center'
       }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <span style={{ 
-            background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)', 
+          <span style={{
+            background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)',
             padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700',
             textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1.5rem', display: 'inline-block'
           }}>
@@ -90,28 +90,28 @@ const Home: React.FC = () => {
               Créer un dossier patient
             </Link>
           </div>
-          
+
           {/* Dashboard Preview / Illustration */}
-          <div style={{ 
-            marginTop: '5rem', background: 'white', borderRadius: '24px', padding: '1rem', 
+          <div style={{
+            marginTop: '5rem', background: 'white', borderRadius: '24px', padding: '1rem',
             boxShadow: '0 30px 60px -12px rgba(15, 61, 142, 0.15)', border: '1px solid #f1f5f9'
           }}>
             <div style={{ background: '#f8fafc', borderRadius: '16px', height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-               <div style={{ padding: '2rem', textAlign: 'left', width: '100%' }}>
-                  <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-                    <div style={{ width: '120px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
-                    <div style={{ width: '80px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
-                    {[1,2,3].map(i => (
-                      <div key={i} style={{ height: '100px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '1rem' }}>
-                        <div style={{ width: '30px', height: '30px', background: 'rgba(42, 168, 224, 0.1)', borderRadius: '6px', marginBottom: '10px' }}></div>
-                        <div style={{ width: '60%', height: '8px', background: '#f1f5f9', borderRadius: '4px' }}></div>
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ marginTop: '2rem', height: '150px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0' }}></div>
-               </div>
+              <div style={{ padding: '2rem', textAlign: 'left', width: '100%' }}>
+                <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
+                  <div style={{ width: '120px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
+                  <div style={{ width: '80px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+                  {[1, 2, 3].map(i => (
+                    <div key={i} style={{ height: '100px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '1rem' }}>
+                      <div style={{ width: '30px', height: '30px', background: 'rgba(42, 168, 224, 0.1)', borderRadius: '6px', marginBottom: '10px' }}></div>
+                      <div style={{ width: '60%', height: '8px', background: '#f1f5f9', borderRadius: '4px' }}></div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: '2rem', height: '150px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0' }}></div>
+              </div>
             </div>
           </div>
         </div>
@@ -131,9 +131,9 @@ const Home: React.FC = () => {
             { icon: <ShieldCheck color="white" />, title: 'Sécurité Maximale', text: 'Chiffrement AES-256 et hashage Bcrypt pour vos données.' },
             { icon: <Heart color="white" />, title: 'Approche Humaine', text: 'L\'innovation technologique au service du soin bienveillant.' }
           ].map((item, i) => (
-            <div key={i} className="glass-panel" style={{ 
-              padding: '2.5rem', background: 'white', border: '1px solid #e2e8f0', 
-              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.05)', transition: 'transform 0.3s' 
+            <div key={i} className="glass-panel" style={{
+              padding: '2.5rem', background: 'white', border: '1px solid #e2e8f0',
+              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.05)', transition: 'transform 0.3s'
             }} onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-10px)'} onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
               <div style={{ width: '50px', height: '50px', background: 'var(--sky-blue)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
                 {item.icon}
@@ -155,22 +155,22 @@ const Home: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '2rem' }}>
             {[
-              { 
+              {
                 role: 'Patient', icon: <User />, color: 'var(--sky-blue)',
                 desc: 'Consultez votre historique et vos ordonnances en toute sécurité.',
                 actions: ['Diagnostics', 'Prescriptions', 'Signes vitaux']
               },
-              { 
+              {
                 role: 'Docteur', icon: <Stethoscope />, color: 'var(--brand-blue)',
                 desc: 'Gérez vos consultations et le suivi thérapeutique de vos patients.',
                 actions: ['Dossiers patients', 'Consultations', 'Diagnostics']
               },
-              { 
+              {
                 role: 'Infirmier', icon: <Activity />, color: 'var(--turquoise)',
                 desc: 'Assurez le triage et la prise des constantes vitales.',
                 actions: ['Signes vitaux', 'Triage', 'Orientation']
               },
-              { 
+              {
                 role: 'Admin', icon: <ShieldCheck />, color: '#1e293b',
                 desc: 'Supervisez l\'infrastructure et gérez les accès sécurisés.',
                 actions: ['Gestion rôles', 'Logs d’audit', 'Maintenance']
@@ -183,14 +183,14 @@ const Home: React.FC = () => {
                 <h3 style={{ marginBottom: '0.75rem', color: 'var(--brand-blue)' }}>{card.role}</h3>
                 <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '1.5rem', flex: 1 }}>{card.desc}</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '1.5rem' }}>
-                   {card.actions.map((act, j) => (
-                     <div key={j} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#475569' }}>
-                       <CheckCircle2 size={14} color="var(--turquoise)" /> {act}
-                     </div>
-                   ))}
+                  {card.actions.map((act, j) => (
+                    <div key={j} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#475569' }}>
+                      <CheckCircle2 size={14} color="var(--turquoise)" /> {act}
+                    </div>
+                  ))}
                 </div>
-                <Link to="/login" style={{ 
-                  padding: '10px', textAlign: 'center', borderRadius: '10px', background: '#f8fafc', 
+                <Link to="/login" style={{
+                  padding: '10px', textAlign: 'center', borderRadius: '10px', background: '#f8fafc',
                   color: 'var(--brand-blue)', fontWeight: '600', textDecoration: 'none', border: '1px solid #e2e8f0', fontSize: '0.9rem'
                 }}>
                   Accéder à l'espace
@@ -210,7 +210,7 @@ const Home: React.FC = () => {
             <p style={{ fontSize: '1.1rem', color: 'rgba(255, 255, 255, 0.7)', lineHeight: '1.7', marginBottom: '2.5rem' }}>
               Nous utilisons les standards bancaires les plus élevés pour protéger vos données de santé. Aucune donnée sensible n'est accessible sans autorisation stricte.
             </p>
-            
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
               {[
                 { icon: <Lock size={20} />, title: 'AES-256', text: 'Chiffrement des données sensibles.' },
@@ -229,9 +229,9 @@ const Home: React.FC = () => {
             </div>
           </div>
           <div style={{ position: 'relative' }}>
-            <div style={{ 
-              background: 'rgba(255, 255, 255, 0.05)', borderRadius: '30px', padding: '3rem', 
-              border: '1px solid rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(20px)' 
+            <div style={{
+              background: 'rgba(255, 255, 255, 0.05)', borderRadius: '30px', padding: '3rem',
+              border: '1px solid rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(20px)'
             }}>
               <ShieldCheck size={120} color="var(--sky-blue)" style={{ margin: '0 auto 2rem', display: 'block' }} />
               <div style={{ textAlign: 'center' }}>
@@ -248,7 +248,7 @@ const Home: React.FC = () => {
       {/* ── Parcours de Soin ───────────────────────────────── */}
       <section id="parcours" style={{ padding: '100px 2rem', maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
         <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '4rem' }}>Un Parcours de Soin Digitalisé</h2>
-        
+
         <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', flexWrap: 'wrap', gap: '2rem' }}>
           <div style={{ position: 'absolute', top: '40px', left: '10%', right: '10%', height: '2px', background: '#e2e8f0', zIndex: -1 }}></div>
           {[
@@ -260,9 +260,9 @@ const Home: React.FC = () => {
             { step: '6', title: 'Suivi', icon: <History /> }
           ].map((item, i) => (
             <div key={i} style={{ flex: '1 1 150px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ 
-                width: '80px', height: '80px', background: 'white', borderRadius: '50%', 
-                border: '4px solid #f8fafc', boxShadow: '0 10px 20px rgba(0,0,0,0.05)', 
+              <div style={{
+                width: '80px', height: '80px', background: 'white', borderRadius: '50%',
+                border: '4px solid #f8fafc', boxShadow: '0 10px 20px rgba(0,0,0,0.05)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem',
                 color: 'var(--brand-blue)'
               }}>
@@ -278,25 +278,25 @@ const Home: React.FC = () => {
       {/* ── Services Cliniques ──────────────────────────────── */}
       <section style={{ padding: '100px 2rem', background: '#f8fafc' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
-             <div>
-                <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800" alt="Clinique Moderne" style={{ width: '100%', borderRadius: '30px', boxShadow: 'var(--shadow-lg)' }} />
-             </div>
-             <div>
-               <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '2rem' }}>Nos Spécialités Médicales</h2>
-               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-                 {[
-                   'Médecine Générale', 'Cardiologie', 'Pédiatrie', 
-                   'Urgences & Triage', 'Suivi Infirmier', 'Radiologie Digitale'
-                 ].map((s, i) => (
-                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#475569', fontWeight: '500' }}>
-                     <CheckCircle2 color="var(--sky-blue)" size={18} /> {s}
-                   </div>
-                 ))}
-               </div>
-               <button className="btn btn-primary" style={{ marginTop: '2.5rem', padding: '12px 30px' }}>En savoir plus</button>
-             </div>
-           </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+            <div>
+              <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800" alt="Clinique Moderne" style={{ width: '100%', borderRadius: '30px', boxShadow: 'var(--shadow-lg)' }} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '2rem' }}>Nos Spécialités Médicales</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                {[
+                  'Médecine Générale', 'Cardiologie', 'Pédiatrie',
+                  'Urgences & Triage', 'Suivi Infirmier', 'Radiologie Digitale'
+                ].map((s, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#475569', fontWeight: '500' }}>
+                    <CheckCircle2 color="var(--sky-blue)" size={18} /> {s}
+                  </div>
+                ))}
+              </div>
+              <button className="btn btn-primary" style={{ marginTop: '2.5rem', padding: '12px 30px' }}>En savoir plus</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -323,8 +323,8 @@ const Home: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '4rem', marginBottom: '60px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
-                 <Activity color="var(--sky-blue)" size={24} />
-                 <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nova Care</span>
+                <Activity color="var(--sky-blue)" size={24} />
+                <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nova Care</span>
               </div>
               <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
                 L'innovation au service de la vie. Votre santé, notre engagement quotidien.
@@ -357,11 +357,11 @@ const Home: React.FC = () => {
             </div>
           </div>
           <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-             <p style={{ color: '#64748b', fontSize: '0.85rem' }}>© 2026 Nova Care Digital Clinic. Tous droits réservés.</p>
-             <div style={{ display: 'flex', gap: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
-                <span>Confidentialité</span>
-                <span>Conditions d'utilisation</span>
-             </div>
+            <p style={{ color: '#64748b', fontSize: '0.85rem' }}>© 2026 Nova Care Digital Clinic. Tous droits réservés.</p>
+            <div style={{ display: 'flex', gap: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
+              <span>Confidentialité</span>
+              <span>Conditions d'utilisation</span>
+            </div>
           </div>
         </div>
       </footer>
