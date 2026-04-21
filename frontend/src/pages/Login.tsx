@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Loader2 } from 'lucide-react';
+import { Lock, Mail, Loader2, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api from '../api';
 
 const Login: React.FC = () => {
@@ -16,45 +17,46 @@ const Login: React.FC = () => {
     setError('');
 
     try {
-      // Simulate API call or connect to backend
       const response = await api.post('/auth/login', { email, password });
-      login(response.data.token);
+      login(response.data.token, response.data.user);
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Identifiants invalides ou erreur serveur.');
-      // For demo purposes, if backend is not ready:
-      if (!err.response) {
-        console.warn('Backend not reachable, simulating login for demo');
-        // login('fake-jwt-token'); 
-      }
+      setError(err.response?.data?.error || 'Connexion impossible. Vérifiez vos identifiants.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-container">
-      <div className="card">
-        <h2 style={{ marginBottom: '0.5rem', textAlign: 'center' }}>Connexion</h2>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
-          Accès sécurisé à Nova Care
-        </p>
-
-        {error && <div className="error-msg">{error}</div>}
-        {window.location.search.includes('session_expired') && (
-          <div className="error-msg" style={{ backgroundColor: 'rgba(234, 179, 8, 0.1)', color: '#eab308' }}>
-            Votre session a expiré. Veuillez vous reconnecter.
+    <div className="auth-page">
+      <div className="glass-panel card-auth animate-fade">
+        <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+          <div style={{ 
+            width: '64px', 
+            height: '64px', 
+            background: 'var(--primary)', 
+            borderRadius: '16px', 
+            display: 'inline-flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            marginBottom: '1.5rem',
+            boxShadow: '0 8px 16px var(--primary-glow)'
+          }}>
+            <Lock color="white" size={32} />
           </div>
-        )}
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Bienvenue</h1>
+          <p style={{ color: 'var(--text-muted)' }}>Connectez-vous à votre espace Nova Care</p>
+        </div>
+
+        {error && <div className="error-msg animate-slide" style={{ marginBottom: '1.5rem' }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>E-mail</label>
-            <div style={{ position: 'relative' }}>
-              <Mail size={18} style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--text-muted)' }} />
+          <div className="input-group">
+            <label className="input-label">Adresse E-mail</label>
+            <div className="input-wrapper">
+              <Mail className="input-icon" size={20} />
               <input
                 type="email"
-                placeholder="nom@exemple.com"
-                style={{ paddingLeft: '40px' }}
+                placeholder="votre@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -62,14 +64,16 @@ const Login: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Mot de passe</label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={18} style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--text-muted)' }} />
+          <div className="input-group" style={{ marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <label className="input-label" style={{ marginBottom: 0 }}>Mot de passe</label>
+              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--primary)', textDecoration: 'none' }}>Oublié ?</a>
+            </div>
+            <div className="input-wrapper">
+              <Lock className="input-icon" size={20} />
               <input
                 type="password"
                 placeholder="••••••••"
-                style={{ paddingLeft: '40px' }}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -77,10 +81,18 @@ const Login: React.FC = () => {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" style={{ margin: '0 auto' }} /> : 'Se connecter'}
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '14px' }} disabled={loading}>
+            {loading ? <Loader2 className="animate-spin" /> : (
+              <>
+                Se connecter <ArrowRight size={18} />
+              </>
+            )}
           </button>
         </form>
+
+        <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
+        </div>
       </div>
     </div>
   );
