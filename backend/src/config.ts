@@ -9,11 +9,25 @@ const envSchema = z.object({
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
 
+  // Database
   POSTGRES_HOST: z.string().min(1),
   POSTGRES_PORT: z.coerce.number().int().positive().default(5432),
   POSTGRES_DB: z.string().min(1),
   POSTGRES_USER: z.string().min(1),
   POSTGRES_PASSWORD: z.string().min(5, 'POSTGRES_PASSWORD must be at least 5 characters'),
+
+  // JWT
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+
+  // Encryption
+  ENCRYPTION_KEY: z.string().min(32, 'ENCRYPTION_KEY must be at least 32 characters'),
+
+  // CORS
+  CORS_ORIGIN: z.string().optional(),
+
+  // App
+  APP_NAME: z.string().default('Nova Médica'),
+  APP_VERSION: z.string().default('1.0.0'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -29,11 +43,15 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
+// ── Build DATABASE_URL ────────────────────────────
+const databaseUrl = `postgresql://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@${env.POSTGRES_HOST}:${env.POSTGRES_PORT}/${env.POSTGRES_DB}?schema=public`;
+
 export const config = Object.freeze({
   env: env.NODE_ENV,
   port: env.PORT,
   isProduction: env.NODE_ENV === 'production',
   isDevelopment: env.NODE_ENV === 'development',
+  databaseUrl,
 
   postgres: Object.freeze({
     host: env.POSTGRES_HOST,
@@ -41,6 +59,23 @@ export const config = Object.freeze({
     database: env.POSTGRES_DB,
     user: env.POSTGRES_USER,
     password: env.POSTGRES_PASSWORD,
+  }),
+
+  jwt: Object.freeze({
+    secret: env.JWT_SECRET,
+  }),
+
+  encryption: Object.freeze({
+    key: env.ENCRYPTION_KEY,
+  }),
+
+  cors: Object.freeze({
+    origin: env.CORS_ORIGIN,
+  }),
+
+  app: Object.freeze({
+    name: env.APP_NAME,
+    version: env.APP_VERSION,
   }),
 });
 
