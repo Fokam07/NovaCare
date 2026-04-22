@@ -6,7 +6,7 @@ RUN addgroup -S app -g 1001 && adduser -S app -u 1001 -G app
 FROM base AS deps
 COPY package.json ./
 COPY prisma ./prisma
-RUN npm install && npx prisma generate && chown -R app:app /app
+RUN npm install && npx prisma generate
 
 FROM deps AS dev
 COPY --chown=app:app tsconfig.json ./
