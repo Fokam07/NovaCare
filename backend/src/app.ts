@@ -1,5 +1,4 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
-import cookieParser from 'cookie-parser';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 import { testConnection } from './db/prisma';
@@ -18,6 +17,7 @@ import nurseRoutes from './routes/nurses';
 import doctorRoutes from './routes/doctors';
 import patientRoutes from './routes/patients';
 import adminRoutes from './routes/admin';
+import consultationRoutes from './routes/consultations';
 
 const app = express();
 
@@ -42,7 +42,6 @@ initializeDatabase();
 app.use(helmetConfig); // Security headers
 app.use(corsOptions); // CORS
 app.use(requestIdMiddleware); // Request ID tracking
-app.use(cookieParser());
 app.use(ipCaptureMiddleware); // IP capture
 app.use(requestLoggingMiddleware); // Request logging
 
@@ -83,6 +82,7 @@ app.get('/health', (_req: Request, res: Response) => {
   res.json({
     status: dbReady ? 'ok' : 'initializing',
     timestamp: new Date().toISOString(),
+
   });
 });
 
@@ -93,6 +93,7 @@ app.use('/auth', authRoutes);
 app.use('/nurses', nurseRoutes);
 app.use('/doctors', doctorRoutes);
 app.use('/patients', patientRoutes);
+app.use('/consultations', consultationRoutes);
 app.use('/admin', adminRoutes);
 
 // ── API Documentation ──────────────────────────────

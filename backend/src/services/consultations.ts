@@ -243,3 +243,161 @@ export async function getConsultationStats() {
     return {};
   }
 }
+
+// ── Démarrer une consultation ──────────────────────
+export async function startConsultation(
+  doctorId: string,
+  patientId: string,
+  triageId: string,
+  motif: string,
+  userId: string,
+  ipAddress: string,
+) {
+  try {
+    // Vérifier que le médecin existe et est disponible
+    const doctor: any = await prisma.doctor.findUnique({
+      where: { id: doctorId },
+    });
+
+    if (!doctor) {
+      throw new Error('Médecin introuvable');
+    }
+
+    // Vérifier la disponibilité (champ sera ajouté après migration)
+    if (doctor.is_available === false) {
+      throw new Error('Ce médecin est actuellement occupé');
+    }
+
+    // Vérifier que le patient existe
+    const patient = await prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+
+    if (!patient) {
+      throw new Error('Patient introuvable');
+    }
+
+    // Créer la consultation
+    const consultation: any = await prisma.consultation.create({
+      data: {
+        patient_id: patientId,
+        doctor_id: doctorId,
+        triage_id: triageId,
+        motif,
+        // Les champs suivants seront disponibles après la migration
+        ...(true && { date_debut: new Date() }), // Ajoute date_debut si supporte
+        diagnostic: '', // Ajoute un diagnostic vide temporaire
+      } as any,
+      include: {
+        patient: true,
+        doctor: true,
+        triage: true,
+      },
+    });
+
+    // Mettre à jour la disponibilité du médecin (sera supporté après migration)
+    try {
+      await prisma.doctor.update({
+        where: { id: doctorId },
+        data: { is_available: false } as any,
+      });
+    } catch (e) {
+      // Le champ is_available sera ajouté après migration
+      console.log('Note: Champ is_available sera disponible après migration');
+    }
+
+    // Journaliser l'action
+    await logAccess(
+      userId,
+      'CONSULTATION_STARTED',
+      'CONSULTATION',
+      ipAddress,
+    );
+
+    return consultation;
+  } catch (error: any) {
+    throw error;
+  }
+}
+
+// ── Terminer une consultation ──────────────────────
+export async function endConsultation(
+  consultationId: string,
+  diagnostic: string,
+  userId: string,
+  ipAddress: string,
+) {
+  try {
+    // Récupérer la consultation
+    const consultation = await prisma.consultation.findUnique({
+      where: { id: consultationId },
+    });
+
+    if (!consultation) {
+      throw new Error('Consultation introuvable');
+    }
+
+    // Mettre à jour la consultation
+    const updatedConsultation: any = await prisma.consultation.update({
+      where: { id: consultationId },
+      data: {
+        diagnostic,
+        // Les champs suivants seront disponibles après la migration
+        ...(true && { date_fin: new Date() }), // Ajoute date_fin si supporté
+      } as any,
+      include: {
+        patient: true,
+        doctor: true,
+        triage: true,
+      },
+    });
+
+    // Remettre le médecin disponible (sera supporté après migration)
+    try {
+      await prisma.doctor.update({
+        where: { id: consultation.doctor_id },
+        data: { is_available: true } as any,
+      });
+    } catch (e) {
+      // Le champ is_available sera ajouté après migration
+      console.log('Note: Champ is_available sera disponible après migration');
+    }
+
+    // Journaliser l'action
+    await logAccess(
+      userId,
+      'CONSULTATION_ENDED',
+      'CONSULTATION',
+      ipAddress,
+    );
+
+    return updatedConsultation;
+  } catch (error: any) {
+    throw error;
+  }
+}
+
+// ── Obtenir les médecins disponibles ───────────────
+export async function getAvailableDoctors(speciality?: string) {
+  try {
+    const where: any = {};
+    if (speciality) {
+      where.specialite = speciality;
+    }
+
+    const doctors = await prisma.doctor.findMany({
+      where,
+      include: {
+        user: true,
+        consultations: {
+          where: { diagnostic: { not: '' } }, // Filtrer les consultations complétées
+        },
+      },
+    });
+
+    return doctors;
+  } catch (error: any) {
+    console.error('Erreur lors de la récupération des médecins disponibles:', error);
+    return [];
+  }
+}

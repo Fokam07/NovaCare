@@ -68,6 +68,7 @@ model Doctor {
   user_id       String   @unique
   specialite    String   // CARDIOLOGY, DERMATOLOGY, etc.
   numero_ordre  String?
+  is_available  Boolean  @default(true) // Disponibilité en temps réel
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
@@ -78,6 +79,7 @@ model Doctor {
 
   @@index([user_id])
   @@index([specialite])
+  @@index([is_available])
 }
 
 // ── Nurses ────────────────────────────────────────
@@ -161,9 +163,12 @@ model Consultation {
   patient_id    String
   doctor_id     String
   triage_id     String   @unique
-  diagnostic    String
+  diagnostic    String?
   motif         String
   prescription  String?
+  date_debut    DateTime? // Début de la consultation
+  date_fin      DateTime? // Fin de la consultation
+  status        ConsultationStatus @default(PREVUE) // PREVUE, EN_COURS, COMPLETEE
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
@@ -176,6 +181,14 @@ model Consultation {
   @@index([patient_id])
   @@index([doctor_id])
   @@index([triage_id])
+  @@index([status])
+}
+
+enum ConsultationStatus {
+  PREVUE
+  EN_COURS
+  COMPLETEE
+  ANNULEE
 }
 
 // ── Prescriptions ──────────────────────────────────

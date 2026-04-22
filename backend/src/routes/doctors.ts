@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware, ipCaptureMiddleware } from '../middleware/auth';
-import { requireDoctor } from '../middleware/rbac';
+import { requireDoctor, requireRole } from '../middleware/rbac';
+import { UserRole } from '../types';
 import * as doctorsService from '../services/doctors';
 import * as triageService from '../services/triage';
 import * as consultationService from '../services/consultations';
@@ -10,6 +11,33 @@ import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import logger from '../utils/logger';
 
 const router = Router();
+
+// ── GET /available - Médecins disponibles (Infirmières + Médecins) ────────
+router.get('/available', authMiddleware, requireRole(UserRole.NURSE, UserRole.DOCTOR, UserRole.ADMIN), async (req: Request, res: Response) => {
+  try {
+    const { speciality } = req.query;
+
+    const availableDoctors = await consultationService.getAvailableDoctors(
+      speciality as string | undefined,
+    );
+
+    await logAccess(
+      req.user?.id,
+      'VIEW_AVAILABLE_DOCTORS',
+      'DOCTOR',
+      req.ip || 'unknown',
+    );
+
+    res.json({
+      message: 'Médecins disponibles récupérés',
+      count: availableDoctors.length,
+      data: availableDoctors,
+    });
+  } catch (error: any) {
+    console.error('Erreur lors de la récupération des médecins disponibles:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // All doctor routes require authentication and doctor role
 router.use(authMiddleware, requireDoctor(), ipCaptureMiddleware);

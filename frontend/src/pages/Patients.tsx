@@ -21,8 +21,8 @@ const Patients: React.FC = () => {
   useEffect(() => {
     const fetchPatients = async () => {
       try {
-        const response = await api.get('/patients');
-        setPatients(response.data.patients || []);
+        const response = await api.get('/nurses/patients');
+        setPatients(response.data || []);
       } catch (error) {
         console.error('Failed to fetch patients:', error);
         // Fallback for demo
