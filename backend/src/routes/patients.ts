@@ -13,7 +13,25 @@ const router = Router();
 // All patient routes require authentication and patient role
 router.use(authMiddleware, requirePatient(), ipCaptureMiddleware);
 
-// ── Get My Profile ────────────────────────────────
+/**
+ * @swagger
+ * tags:
+ *   name: Patients
+ *   description: Opérations réservées aux patients
+ */
+
+/**
+ * @swagger
+ * /patients/profile:
+ *   get:
+ *     summary: Récupérer mon profil patient
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Profil récupéré avec succès
+ */
 router.get('/profile', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -35,7 +53,18 @@ router.get('/profile', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get My Vital Signs ────────────────────────────
+/**
+ * @swagger
+ * /patients/vital-signs:
+ *   get:
+ *     summary: Récupérer mes signes vitaux
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Signes vitaux récupérés
+ */
 router.get('/vital-signs', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -63,7 +92,18 @@ router.get('/vital-signs', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Vital Signs Statistics ─────────────────────
+/**
+ * @swagger
+ * /patients/vital-signs/stats:
+ *   get:
+ *     summary: Récupérer les statistiques de mes signes vitaux
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Statistiques récupérées
+ */
 router.get('/vital-signs/stats', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -85,7 +125,18 @@ router.get('/vital-signs/stats', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get My Consultations ───────────────────────────
+/**
+ * @swagger
+ * /patients/consultations:
+ *   get:
+ *     summary: Récupérer mes consultations
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des consultations récupérée
+ */
 router.get('/consultations', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -109,7 +160,25 @@ router.get('/consultations', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Consultation Details ───────────────────────
+/**
+ * @swagger
+ * /patients/consultations/{consultationId}:
+ *   get:
+ *     summary: Récupérer les détails d'une de mes consultations
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Détails de la consultation récupérés
+ *       403:
+ *         description: Accès refusé
+ */
 router.get('/consultations/:consultationId', async (req: Request, res: Response) => {
   try {
     const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
@@ -136,7 +205,18 @@ router.get('/consultations/:consultationId', async (req: Request, res: Response)
   }
 });
 
-// ── Get My Prescriptions ───────────────────────────
+/**
+ * @swagger
+ * /patients/prescriptions:
+ *   get:
+ *     summary: Récupérer mes prescriptions
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des prescriptions récupérée
+ */
 router.get('/prescriptions', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -160,7 +240,18 @@ router.get('/prescriptions', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get My Triages ────────────────────────────────
+/**
+ * @swagger
+ * /patients/triages:
+ *   get:
+ *     summary: Récupérer mes triages
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des triages récupérée
+ */
 router.get('/triages', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);
@@ -182,7 +273,18 @@ router.get('/triages', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get All My Medical Data ────────────────────────
+/**
+ * @swagger
+ * /patients/medical-data:
+ *   get:
+ *     summary: Récupérer l'intégralité de mon dossier médical
+ *     tags: [Patients]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dossier médical complet récupéré
+ */
 router.get('/medical-data', async (req: Request, res: Response) => {
   try {
     const patient = await patientService.getPatientByUserId(req.user!.id);

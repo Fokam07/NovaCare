@@ -42,7 +42,25 @@ router.get('/available', authMiddleware, requireRole(UserRole.NURSE, UserRole.DO
 // All doctor routes require authentication and doctor role
 router.use(authMiddleware, requireDoctor(), ipCaptureMiddleware);
 
-// ── Get Doctor Profile ─────────────────────────────
+/**
+ * @swagger
+ * tags:
+ *   name: Doctors
+ *   description: Opérations réservées aux médecins
+ */
+
+/**
+ * @swagger
+ * /doctors/profile:
+ *   get:
+ *     summary: Récupérer le profil du médecin connecté
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Profil récupéré avec succès
+ */
 router.get('/profile', async (req: Request, res: Response) => {
   try {
     const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
@@ -64,7 +82,18 @@ router.get('/profile', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Doctor Workload ───────────────────────────
+/**
+ * @swagger
+ * /doctors/workload:
+ *   get:
+ *     summary: Récupérer la charge de travail du médecin
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Charge de travail récupérée
+ */
 router.get('/workload', async (req: Request, res: Response) => {
   try {
     const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
@@ -90,7 +119,18 @@ router.get('/workload', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Assigned Triages ───────────────────────────
+/**
+ * @swagger
+ * /doctors/triages:
+ *   get:
+ *     summary: Récupérer les triages assignés au médecin
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des triages récupérée
+ */
 router.get('/triages', async (req: Request, res: Response) => {
   try {
     const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
@@ -112,7 +152,25 @@ router.get('/triages', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Triage Details ─────────────────────────────
+/**
+ * @swagger
+ * /doctors/triages/{triageId}:
+ *   get:
+ *     summary: Récupérer les détails d'un triage
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: triageId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Détails du triage récupérés
+ *       404:
+ *         description: Triage non trouvé
+ */
 router.get('/triages/:triageId', async (req: Request, res: Response) => {
   try {
     const triageId = typeof req.params.triageId === 'string' ? req.params.triageId : req.params.triageId?.[0] || '';
@@ -135,7 +193,23 @@ router.get('/triages/:triageId', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Patient Vital Signs ───────────────────────
+/**
+ * @swagger
+ * /doctors/patients/{patientId}/vital-signs:
+ *   get:
+ *     summary: Récupérer les signes vitaux d'un patient
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: patientId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Signes vitaux récupérés
+ */
 router.get('/patients/:patientId/vital-signs', async (req: Request, res: Response) => {
   try {
     const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
@@ -155,7 +229,31 @@ router.get('/patients/:patientId/vital-signs', async (req: Request, res: Respons
   }
 });
 
-// ── Create Consultation ────────────────────────────
+/**
+ * @swagger
+ * /doctors/consultations:
+ *   post:
+ *     summary: Créer une nouvelle consultation
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [patient_id, triage_id, diagnostic]
+ *             properties:
+ *               patient_id: { type: string }
+ *               triage_id: { type: string }
+ *               motif: { type: string }
+ *               diagnostic: { type: string }
+ *               prescription: { type: string }
+ *     responses:
+ *       201:
+ *         description: Consultation créée avec succès
+ */
 router.post('/consultations', async (req: Request, res: Response) => {
   try {
     const { patient_id, triage_id, motif, diagnostic, prescription } = req.body;
@@ -196,7 +294,18 @@ router.post('/consultations', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Doctor Consultations ──────────────────────
+/**
+ * @swagger
+ * /doctors/consultations:
+ *   get:
+ *     summary: Récupérer l'historique des consultations du médecin
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des consultations récupérée
+ */
 router.get('/consultations', async (req: Request, res: Response) => {
   try {
     const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
@@ -218,7 +327,25 @@ router.get('/consultations', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Consultation Details ───────────────────────
+/**
+ * @swagger
+ * /doctors/consultations/{consultationId}:
+ *   get:
+ *     summary: Récupérer les détails d'une consultation
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Détails de la consultation récupérés
+ *       404:
+ *         description: Consultation non trouvée
+ */
 router.get('/consultations/:consultationId', async (req: Request, res: Response) => {
   try {
     const consultationId = typeof req.params.consultationId === 'string' ? req.params.consultationId : req.params.consultationId?.[0] || '';
@@ -239,7 +366,32 @@ router.get('/consultations/:consultationId', async (req: Request, res: Response)
   }
 });
 
-// ── Update Consultation ────────────────────────────
+/**
+ * @swagger
+ * /doctors/consultations/{consultationId}:
+ *   put:
+ *     summary: Mettre à jour une consultation
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               motif: { type: string }
+ *               diagnostic: { type: string }
+ *               prescription: { type: string }
+ *     responses:
+ *       200:
+ *         description: Consultation mise à jour
+ */
 router.put('/consultations/:consultationId', async (req: Request, res: Response) => {
   try {
     const { motif, diagnostic, prescription } = req.body;
@@ -276,7 +428,34 @@ router.put('/consultations/:consultationId', async (req: Request, res: Response)
   }
 });
 
-// ── Add Prescription ───────────────────────────────
+/**
+ * @swagger
+ * /doctors/consultations/{consultationId}/prescriptions:
+ *   post:
+ *     summary: Ajouter une prescription à une consultation
+ *     tags: [Doctors]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [medicament, dosage, duree]
+ *             properties:
+ *               medicament: { type: string }
+ *               dosage: { type: string }
+ *               duree: { type: string }
+ *     responses:
+ *       201:
+ *         description: Prescription ajoutée
+ */
 router.post('/consultations/:consultationId/prescriptions', async (req: Request, res: Response) => {
   try {
     const { medicament, dosage, duree } = req.body;

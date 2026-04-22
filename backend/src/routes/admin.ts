@@ -10,7 +10,38 @@ const router = Router();
 
 router.use(authMiddleware, requireAdmin(), ipCaptureMiddleware);
 
-// ── Create User ────────────────────────────────────
+/**
+ * @swagger
+ * tags:
+ *   name: Admin
+ *   description: Opérations d'administration (gestion utilisateurs et logs d'accès)
+ */
+
+/**
+ * @swagger
+ * /admin/users:
+ *   post:
+ *     summary: Créer un nouvel utilisateur (Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nom, prenom, email, password, role]
+ *             properties:
+ *               nom: { type: string }
+ *               prenom: { type: string }
+ *               email: { type: string }
+ *               password: { type: string }
+ *               role: { type: string, enum: [ADMIN, DOCTOR, NURSE, PATIENT] }
+ *     responses:
+ *       201:
+ *         description: Utilisateur créé avec succès
+ */
 router.post('/users', async (req: Request, res: Response) => {
   try {
     const { nom, prenom, email, password, role } = req.body;
@@ -45,7 +76,18 @@ router.post('/users', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get All Users ─────────────────────────────────
+/**
+ * @swagger
+ * /admin/users:
+ *   get:
+ *     summary: Récupérer la liste de tous les utilisateurs
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des utilisateurs récupérée
+ */
 router.get('/users', async (_req: Request, res: Response) => {
   try {
     const users = await userService.getAllUsers();
@@ -56,7 +98,25 @@ router.get('/users', async (_req: Request, res: Response) => {
   }
 });
 
-// ── Get User by ID ────────────────────────────────
+/**
+ * @swagger
+ * /admin/users/{id}:
+ *   get:
+ *     summary: Récupérer un utilisateur par son ID
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Utilisateur trouvé
+ *       404:
+ *         description: Utilisateur non trouvé
+ */
 router.get('/users/:id', async (req: Request, res: Response) => {
   try {
     const user = await userService.getUserById(req.params.id as string);
@@ -73,7 +133,33 @@ router.get('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-// ── Update User ────────────────────────────────────
+/**
+ * @swagger
+ * /admin/users/{id}:
+ *   put:
+ *     summary: Mettre à jour un utilisateur
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nom: { type: string }
+ *               prenom: { type: string }
+ *               email: { type: string }
+ *               role: { type: string }
+ *     responses:
+ *       200:
+ *         description: Utilisateur mis à jour
+ */
 router.put('/users/:id', async (req: Request, res: Response) => {
   try {
     const { nom, prenom, email, role } = req.body;
@@ -98,7 +184,23 @@ router.put('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-// ── Delete User ────────────────────────────────────
+/**
+ * @swagger
+ * /admin/users/{id}:
+ *   delete:
+ *     summary: Supprimer un utilisateur
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Utilisateur supprimé
+ */
 router.delete('/users/:id', async (req: Request, res: Response) => {
   try {
     await userService.deleteUser(req.params.id as string, req.ipAddress ?? 'unknown');
@@ -109,7 +211,23 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Users by Role ──────────────────────────────
+/**
+ * @swagger
+ * /admin/users/role/{role}:
+ *   get:
+ *     summary: Récupérer les utilisateurs par rôle
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: role
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Liste des utilisateurs filtrée par rôle récupérée
+ */
 router.get('/users/role/:role', async (req: Request, res: Response) => {
   try {
     const users = await userService.getUsersByRole(req.params.role as UserRole);
@@ -120,7 +238,22 @@ router.get('/users/role/:role', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Access Logs ────────────────────────────────
+/**
+ * @swagger
+ * /admin/access-logs:
+ *   get:
+ *     summary: Récupérer tous les logs d'accès
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: Liste des logs d'accès récupérée
+ */
 router.get('/access-logs', async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 1000;
@@ -135,7 +268,23 @@ router.get('/access-logs', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get User Access History ────────────────────────
+/**
+ * @swagger
+ * /admin/access-logs/user/{userId}:
+ *   get:
+ *     summary: Récupérer l'historique d'accès d'un utilisateur spécifique
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Historique d'accès récupéré
+ */
 router.get('/access-logs/user/:userId', async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 100;
@@ -147,7 +296,22 @@ router.get('/access-logs/user/:userId', async (req: Request, res: Response) => {
   }
 });
 
-// ── Get Suspicious Activity ────────────────────────
+/**
+ * @swagger
+ * /admin/suspicious-activity:
+ *   get:
+ *     summary: Récupérer les activités suspectes (ex. force brute)
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: hours
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: Liste des activités suspectes récupérée
+ */
 router.get('/suspicious-activity', async (req: Request, res: Response) => {
   try {
     const hours = parseInt(req.query.hours as string) || 1;

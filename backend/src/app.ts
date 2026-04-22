@@ -77,7 +77,16 @@ app.get('/swagger.json', (_req: Request, res: Response) => {
   res.send(swaggerSpec);
 });
 
-// Health check
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Vérifier l'état de santé de l'API
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: L'API est opérationnelle
+ */
 app.get('/health', (_req: Request, res: Response) => {
   res.json({
     status: dbReady ? 'ok' : 'initializing',

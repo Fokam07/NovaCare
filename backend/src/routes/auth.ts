@@ -36,7 +36,46 @@ const issueTokens = async (
   return accessToken;
 };
 
-// ── Register ───────────────────────────────────────
+/**
+ * @swagger
+ * tags:
+ *   name: Auth
+ *   description: Gestion de l'authentification et des sessions
+ */
+
+/**
+ * @swagger
+ * /auth/register:
+ *   post:
+ *     summary: Enregistrer un nouveau patient
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nom, prenom, email, password]
+ *             properties:
+ *               nom:
+ *                 type: string
+ *               prenom:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               role:
+ *                 type: string
+ *                 default: PATIENT
+ *     responses:
+ *       201:
+ *         description: Utilisateur enregistré avec succès
+ *       400:
+ *         description: Champs obligatoires manquants ou format invalide
+ *       409:
+ *         description: Email déjà utilisé
+ */
 router.post('/register', ipCaptureMiddleware, async (req: Request, res: Response) => {
   try {
     const { nom, prenom, email, password, role } = req.body;
@@ -84,7 +123,30 @@ router.post('/register', ipCaptureMiddleware, async (req: Request, res: Response
   }
 });
 
-// ── Login ──────────────────────────────────────────
+/**
+ * @swagger
+ * /auth/login:
+ *   post:
+ *     summary: Se connecter au système
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Connexion réussie, retourne le token d'accès
+ *       401:
+ *         description: Identifiants invalides
+ */
 router.post('/login', ipCaptureMiddleware, async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -113,7 +175,18 @@ router.post('/login', ipCaptureMiddleware, async (req: Request, res: Response) =
   }
 });
 
-// ── Refresh ────────────────────────────────────────
+/**
+ * @swagger
+ * /auth/refresh:
+ *   post:
+ *     summary: Rafraîchir le token d'accès
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Nouveau token d'accès généré
+ *       401:
+ *         description: Token de rafraîchissement invalide ou expiré
+ */
 router.post('/refresh', refreshMiddleware, async (req: Request, res: Response) => {
   try {
     const user = await userService.getUserById(req.refreshUserId!);
@@ -138,7 +211,18 @@ router.post('/refresh', refreshMiddleware, async (req: Request, res: Response) =
   }
 });
 
-// ── Logout ─────────────────────────────────────────
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Se déconnecter
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Déconnexion réussie
+ */
 router.post('/logout', authMiddleware, async (req: Request, res: Response) => {
   try {
     const token: string | undefined = req.cookies?.refreshToken;
@@ -155,12 +239,48 @@ router.post('/logout', authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-// ── Verify ─────────────────────────────────────────
+/**
+ * @swagger
+ * /auth/verify:
+ *   post:
+ *     summary: Vérifier la validité du token d'accès
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Token valide, retourne les informations de l'utilisateur
+ */
 router.post('/verify', authMiddleware, (req: Request, res: Response) => {
   res.json({ user: req.user });
 });
 
-// ── Change Password ────────────────────────────────
+/**
+ * @swagger
+ * /auth/change-password:
+ *   post:
+ *     summary: Changer le mot de passe
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [oldPassword, newPassword]
+ *             properties:
+ *               oldPassword: { type: string }
+ *               newPassword: { type: string }
+ *     responses:
+ *       200:
+ *         description: Mot de passe changé avec succès
+ *       400:
+ *         description: Données manquantes ou nouveau mot de passe non conforme
+ *       401:
+ *         description: Ancien mot de passe incorrect
+ */
 router.post('/change-password', authMiddleware, ipCaptureMiddleware, async (req: Request, res: Response) => {
   try {
     const { oldPassword, newPassword } = req.body;
