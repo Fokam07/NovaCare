@@ -14,11 +14,48 @@ import {
 
 const router = Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Consultations
+ *   description: Gestion des consultations médicales et des prescriptions
+ */
+
 // ── Middleware d'authentification ──────────────────
 router.use(authMiddleware);
 
-// ── POST /consultations/start ───────────────────────
-// Démarrer une consultation (Médecin uniquement)
+/**
+ * @swagger
+ * /consultations/start:
+ *   post:
+ *     summary: Démarrer une nouvelle consultation
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [doctor_id, patient_id, triage_id, motif]
+ *             properties:
+ *               doctor_id:
+ *                 type: string
+ *               patient_id:
+ *                 type: string
+ *               triage_id:
+ *                 type: string
+ *               motif:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Consultation démarrée avec succès
+ *       400:
+ *         description: Champs requis manquants ou erreur de données
+ *       403:
+ *         description: Non autorisé (seul le médecin concerné peut démarrer sa consultation)
+ */
 router.post('/start', requireRole(UserRole.DOCTOR), async (req: Request, res: Response) => {
   try {
     const { doctor_id, patient_id, triage_id, motif } = req.body;
@@ -56,8 +93,32 @@ router.post('/start', requireRole(UserRole.DOCTOR), async (req: Request, res: Re
   }
 });
 
-// ── POST /consultations/end ─────────────────────────
-// Terminer une consultation (Médecin uniquement)
+/**
+ * @swagger
+ * /consultations/end:
+ *   post:
+ *     summary: Terminer une consultation en cours
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [consultation_id, diagnostic]
+ *             properties:
+ *               consultation_id:
+ *                 type: string
+ *               diagnostic:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Consultation terminée avec succès
+ *       400:
+ *         description: Champs requis manquants
+ */
 router.post('/end', requireRole(UserRole.DOCTOR), async (req: Request, res: Response) => {
   try {
     const { consultation_id, diagnostic } = req.body;
@@ -87,8 +148,29 @@ router.post('/end', requireRole(UserRole.DOCTOR), async (req: Request, res: Resp
   }
 });
 
-// ── GET /consultations/:id ─────────────────────────
-// Obtenir les détails d'une consultation
+/**
+ * @swagger
+ * /consultations/{id}:
+ *   get:
+ *     summary: Obtenir les détails d'une consultation spécifique
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la consultation
+ *     responses:
+ *       200:
+ *         description: Détails de la consultation récupérés
+ *       403:
+ *         description: Accès refusé (doit être le médecin, le patient ou un admin)
+ *       404:
+ *         description: Consultation introuvable
+ */
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
@@ -118,8 +200,27 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 });
 
-// ── GET /consultations/patient/:id ─────────────────
-// Obtenir les consultations d'un patient
+/**
+ * @swagger
+ * /consultations/patient/{patientId}:
+ *   get:
+ *     summary: Obtenir toutes les consultations d'un patient
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: patientId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID du patient
+ *     responses:
+ *       200:
+ *         description: Liste des consultations du patient
+ *       403:
+ *         description: Accès refusé
+ */
 router.get(
   '/patient/:patientId',
   requireRole(UserRole.PATIENT, UserRole.DOCTOR, UserRole.ADMIN),
@@ -146,8 +247,27 @@ router.get(
   },
 );
 
-// ── GET /consultations/doctor/:id ──────────────────
-// Obtenir les consultations d'un médecin
+/**
+ * @swagger
+ * /consultations/doctor/{doctorId}:
+ *   get:
+ *     summary: Obtenir toutes les consultations d'un médecin
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: doctorId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID du médecin
+ *     responses:
+ *       200:
+ *         description: Liste des consultations du médecin
+ *       403:
+ *         description: Accès refusé
+ */
 router.get(
   '/doctor/:doctorId',
   requireRole(UserRole.DOCTOR, UserRole.ADMIN),
@@ -171,8 +291,45 @@ router.get(
   },
 );
 
-// ── POST /consultations/:id/prescriptions ──────────
-// Ajouter une ordonnance
+/**
+ * @swagger
+ * /consultations/{consultationId}/prescriptions:
+ *   post:
+ *     summary: Ajouter une prescription à une consultation
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la consultation
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [medicament, dosage, duree]
+ *             properties:
+ *               medicament:
+ *                 type: string
+ *               dosage:
+ *                 type: string
+ *               duree:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Prescription ajoutée avec succès
+ *       400:
+ *         description: Champs requis manquants
+ *       403:
+ *         description: Non autorisé
+ *       404:
+ *         description: Consultation introuvable
+ */
 router.post(
   '/:consultationId/prescriptions',
   requireRole(UserRole.DOCTOR),
@@ -220,8 +377,25 @@ router.post(
   },
 );
 
-// ── GET /consultations/:id/prescriptions ───────────
-// Obtenir les ordonnances d'une consultation
+/**
+ * @swagger
+ * /consultations/{consultationId}/prescriptions:
+ *   get:
+ *     summary: Obtenir toutes les prescriptions d'une consultation
+ *     tags: [Consultations]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: consultationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la consultation
+ *     responses:
+ *       200:
+ *         description: Liste des prescriptions récupérée
+ */
 router.get('/:consultationId/prescriptions', async (req: Request, res: Response) => {
   try {
     const { consultationId } = req.params as { consultationId: string };
