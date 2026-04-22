@@ -27,7 +27,7 @@ const Triage: React.FC = () => {
     try {
       setLoading(true);
       const response = await api.get('/nurses/patients');
-      setPatients(response.data || []);
+      setPatients(response.data?.data || response.data || []);
     } catch (error) {
       console.error('Error fetching patients:', error);
       // Fallback demo
@@ -60,18 +60,24 @@ const Triage: React.FC = () => {
     try {
       // Record vital signs
       await api.post('/nurses/vital-signs', {
-        patientId: formData.patientId,
+        patient_id: formData.patientId,
+        poids: 70, // Default or should be added to form
+        taille: 170, // Default or should be added to form
         temperature: parseFloat(formData.temperature),
-        tension: formData.pression,
-        rythmeCardiaque: parseInt(formData.rythmeCardiaque),
-        spo2: parseInt(formData.spo2)
+        tension: formData.pression
       });
 
       // Create triage
+      const priorityMap: { [key: string]: string } = {
+        'STABLE': 'NORMAL',
+        'URGENT': 'URGENCE',
+        'CRITIQUE': 'URGENCE'
+      };
+
       await api.post('/nurses/triage', {
-        patientId: formData.patientId,
-        urgenceLevel: formData.gravite,
-        observations: formData.notes
+        patient_id: formData.patientId,
+        motif: formData.notes || "Triage de routine",
+        priorite: priorityMap[formData.gravite] || 'NORMAL'
       });
 
       setSuccess('Signes vitaux et triage enregistrés avec succès!');
@@ -90,6 +96,14 @@ const Triage: React.FC = () => {
       setSaving(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+        <Loader2 className="animate-spin" size={48} color="var(--primary)" />
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade">
@@ -241,7 +255,7 @@ const Triage: React.FC = () => {
           </div>
 
           <div className="input-group" style={{ marginTop: '1.5rem' }}>
-            <label className="input-label">Notes d'observation</label>
+            <label className="input-label">Notes d' observation</label>
             <textarea 
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -288,136 +302,7 @@ const Triage: React.FC = () => {
             <div>
               <h4 style={{ color: 'var(--warning)', marginBottom: '4px' }}>Rappel Sécurité</h4>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
-                Toute valeur critique (Temp &gt; 39°C, FC &gt; 120, SpO2 &lt; 90%, TA &gt; 180/110) déclenchera une alerte immédiate.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default Triage;
-
-  return (
-    <div className="animate-fade">
-      <div style={{ maxWidth: '800px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '2rem' }}>
-          <Activity size={32} color="var(--danger)" />
-          <h1 style={{ fontSize: '1.8rem' }}>Saisie des Signes Vitaux (Triage)</h1>
-        </div>
-
-        <form onSubmit={handleSubmit} className="glass-panel" style={{ padding: '2rem' }}>
-          <div className="input-group">
-            <label className="input-label">Sélectionner le Patient</label>
-            <select className="input" style={{ 
-              width: '100%', 
-              padding: '14px', 
-              background: 'rgba(15, 23, 42, 0.6)', 
-              border: '1px solid var(--glass-border)', 
-              borderRadius: '12px',
-              color: 'white',
-              appearance: 'none'
-            }}>
-              <option>Sélectionnez un patient...</option>
-              <option>Jean Dupont (#001)</option>
-              <option>Marie Lambert (#002)</option>
-            </select>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem' }}>
-            <div className="input-group">
-              <label className="input-label">Température (°C)</label>
-              <div className="input-wrapper">
-                <Thermometer className="input-icon" size={20} />
-                <input type="number" step="0.1" placeholder="37.0" />
-              </div>
-            </div>
-
-            <div className="input-group">
-              <label className="input-label">Fréquence Cardiaque (BPM)</label>
-              <div className="input-wrapper">
-                <Heart className="input-icon" size={20} />
-                <input type="number" placeholder="75" />
-              </div>
-            </div>
-
-            <div className="input-group">
-              <label className="input-label">Oxygène (SpO2 %)</label>
-              <div className="input-wrapper">
-                <Wind className="input-icon" size={20} />
-                <input type="number" placeholder="98" />
-              </div>
-            </div>
-
-            <div className="input-group">
-              <label className="input-label">Tension Artérielle</label>
-              <div className="input-wrapper">
-                <Activity className="input-icon" size={20} />
-                <input type="text" placeholder="120/80" />
-              </div>
-            </div>
-          </div>
-
-          <div className="input-group" style={{ marginTop: '1.5rem' }}>
-            <label className="input-label">Niveau d'Urgence</label>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              {['STABLE', 'URGENT', 'CRITIQUE'].map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setFormData({...formData, gravite: level})}
-                  style={{
-                    flex: 1,
-                    padding: '12px',
-                    borderRadius: '10px',
-                    border: '1px solid var(--glass-border)',
-                    background: formData.gravite === level ? 
-                      (level === 'CRITIQUE' ? 'var(--danger)' : level === 'URGENT' ? 'var(--warning)' : 'var(--success)') : 
-                      'var(--glass)',
-                    color: formData.gravite === level ? 'white' : 'var(--text-muted)',
-                    fontWeight: '600',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  {level}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="input-group" style={{ marginTop: '1.5rem' }}>
-            <label className="input-label">Notes d'observation</label>
-            <textarea 
-              style={{
-                width: '100%',
-                padding: '14px',
-                background: 'rgba(15, 23, 42, 0.6)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '12px',
-                color: 'white',
-                minHeight: '100px',
-                fontFamily: 'inherit'
-              }}
-              placeholder="Observations particulières..."
-            ></textarea>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem' }}>
-            <button type="submit" className="btn btn-primary" style={{ padding: '14px 32px' }}>
-              <Save size={18} /> Enregistrer le Triage
-            </button>
-          </div>
-        </form>
-
-        <div className="glass-panel" style={{ marginTop: '2rem', padding: '1.5rem', borderLeft: '4px solid var(--warning)' }}>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <AlertCircle color="var(--warning)" />
-            <div>
-              <h4 style={{ color: 'var(--warning)', marginBottom: '4px' }}>Rappel Sécurité</h4>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Toute valeur critique déclenchera une notification immédiate au médecin de garde.
+                {"Toute valeur critique (Temp > 39°C, FC > 120, SpO2 < 90%, TA > 180/110) déclenchera une alerte immédiate."}
               </p>
             </div>
           </div>

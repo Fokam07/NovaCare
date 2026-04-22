@@ -19,7 +19,7 @@ const Login: React.FC = () => {
 
     try {
       const response = await api.post('/auth/login', { email, password });
-      login(response.data.token, response.data.user);
+      login(response.data.accessToken, response.data.user);
       navigate('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Connexion impossible. Vérifiez vos identifiants.');
