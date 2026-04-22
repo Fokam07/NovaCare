@@ -288,7 +288,7 @@ const Triage: React.FC = () => {
             <div>
               <h4 style={{ color: 'var(--warning)', marginBottom: '4px' }}>Rappel Sécurité</h4>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
-                Toute valeur critique (Temp > 39°C, FC > 120, SpO2 < 90%, TA > 180/110) déclenchera une alerte immédiate.
+                Toute valeur critique (Temp &gt; 39°C, FC &gt; 120, SpO2 &lt; 90%, TA &gt; 180/110) déclenchera une alerte immédiate.
               </p>
             </div>
           </div>
