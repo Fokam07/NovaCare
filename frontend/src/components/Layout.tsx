@@ -42,7 +42,7 @@ const Layout: React.FC = () => {
             <BarChart3 size={20} /> Dashboard
           </NavLink>
           
-          {(user?.role === 'ADMIN' || user?.role === 'DOCTOR' || user?.role === 'NURSE') && (
+          {(user?.role === 'DOCTOR' || user?.role === 'NURSE') && (
             <NavLink to="/patients" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
               <Users size={20} /> Patients
             </NavLink>

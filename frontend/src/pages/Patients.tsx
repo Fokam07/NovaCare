@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, UserPlus, FileText, Activity, Loader2, Users, Calendar, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import api from '../api';
 
 interface Patient {
@@ -14,9 +15,15 @@ interface Patient {
 }
 
 const Patients: React.FC = () => {
+  const { user } = useAuth();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Admin should not access this page
+  if (user?.role === 'ADMIN') {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   useEffect(() => {
     const fetchPatients = async () => {

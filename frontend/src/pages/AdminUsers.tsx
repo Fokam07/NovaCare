@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   UserPlus, 
@@ -11,24 +11,53 @@ import {
   CheckCircle,
   XCircle
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import api from '../api';
+
+interface User {
+  id: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  role: string;
+  created_at: string;
+}
 
 const AdminUsers: React.FC = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('Tous les rôles');
-  
-  const users = [
-    { id: '1', name: 'Alice Admin', email: 'alice@novacare.com', role: 'ADMIN', lastLogin: 'Maintenant', status: 'ACTIF' },
-    { id: '2', name: 'Bob Doctor', email: 'bob@novacare.com', role: 'DOCTOR', lastLogin: '2 heures', status: 'ACTIF' },
-    { id: '3', name: 'Charlie Nurse', email: 'charlie@novacare.com', role: 'NURSE', lastLogin: 'Hier', status: 'ACTIF' },
-    { id: '4', name: 'David Patient', email: 'david@gmail.com', role: 'PATIENT', lastLogin: 'Il y a 1 semaine', status: 'INACTIF' },
-    { id: '5', name: 'Eve Secretary', email: 'eve@novacare.com', role: 'SECRETARY', lastLogin: '30 min', status: 'ACTIF' },
-  ];
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filteredUsers = users.filter(u => 
-    (roleFilter === 'Tous les rôles' || u.role === roleFilter) &&
-    (u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-     u.email.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  // Fetch users from API
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/admin/users');
+      setUsers(response.data || []);
+      setError(null);
+    } catch (err: any) {
+      console.error('Error fetching users:', err);
+      setError('Erreur lors du chargement des utilisateurs');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredUsers = users.filter(u => {
+    const roleMatches = roleFilter === 'Tous les rôles' || u.role === roleFilter;
+    const fullName = `${u.nom} ${u.prenom}`;
+    const searchMatches = 
+      fullName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      u.email.toLowerCase().includes(searchTerm.toLowerCase());
+    return roleMatches && searchMatches;
+  });
 
   const getRoleColor = (role: string) => {
     const roleColors: Record<string, string> = {
@@ -48,6 +77,10 @@ const AdminUsers: React.FC = () => {
     nurses: users.filter(u => u.role === 'NURSE').length
   };
 
+  if (loading) {
+    return <div className="animate-fade" style={{ padding: '2rem', textAlign: 'center' }}>Chargement...</div>;
+  }
+
   return (
     <div className="animate-fade" style={{ padding: '2rem' }}>
       <div style={{ marginBottom: '2rem' }}>
@@ -59,7 +92,10 @@ const AdminUsers: React.FC = () => {
             </div>
             <p style={{ color: 'var(--text-muted)' }}>Administrez les comptes et les accès du personnel et des patients</p>
           </div>
-          <button className="btn btn-primary">
+          <button 
+            onClick={() => navigate('/admin/add-user')}
+            className="btn btn-primary"
+          >
             <UserPlus size={20} /> Nouvel Utilisateur
           </button>
         </div>
@@ -126,7 +162,7 @@ const AdminUsers: React.FC = () => {
             <tr style={{ background: 'rgba(15, 23, 42, 0.4)', borderBottom: '1px solid var(--glass-border)' }}>
               <th style={{ padding: '1rem 1.5rem', textAlign: 'left', fontWeight: '600' }}>Utilisateur</th>
               <th style={{ padding: '1rem' }}>Rôle</th>
-              <th style={{ padding: '1rem' }}>Dernier Accès</th>
+              <th style={{ padding: '1rem' }}>Date de Création</th>
               <th style={{ padding: '1rem' }}>Statut</th>
               <th style={{ padding: '1rem', textAlign: 'right', paddingRight: '1.5rem' }}>Actions</th>
             </tr>
@@ -156,10 +192,10 @@ const AdminUsers: React.FC = () => {
                       fontWeight: '700',
                       color: 'white'
                     }}>
-                      {u.name.substring(0, 2).toUpperCase()}
+                      {`${u.nom.substring(0, 1)}${u.prenom.substring(0, 1)}`.toUpperCase()}
                     </div>
                     <div>
-                      <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{u.name}</div>
+                      <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{u.nom} {u.prenom}</div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{u.email}</div>
                     </div>
                   </div>
@@ -172,22 +208,13 @@ const AdminUsers: React.FC = () => {
                 </td>
                 <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem' }}>
-                    <Clock size={14} /> {u.lastLogin}
+                    <Clock size={14} /> {new Date(u.created_at).toLocaleDateString('fr-FR')}
                   </div>
                 </td>
                 <td style={{ padding: '1rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    {u.status === 'ACTIF' ? (
-                      <>
-                        <CheckCircle size={14} style={{ color: 'var(--turquoise)' }} />
-                        <span style={{ fontSize: '0.85rem', color: 'var(--turquoise)', fontWeight: '600' }}>ACTIF</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle size={14} style={{ color: 'var(--text-muted)' }} />
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '600' }}>INACTIF</span>
-                      </>
-                    )}
+                    <CheckCircle size={14} style={{ color: 'var(--turquoise)' }} />
+                    <span style={{ fontSize: '0.85rem', color: 'var(--turquoise)', fontWeight: '600' }}>ACTIF</span>
                   </div>
                 </td>
                 <td style={{ padding: '1rem', textAlign: 'right', paddingRight: '1.5rem' }}>
