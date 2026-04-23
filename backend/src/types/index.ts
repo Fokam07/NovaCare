@@ -217,6 +217,8 @@ export interface LoginDTO {
 }
 
 export interface CreatePatientDTO {
+  nom: string;
+  prenom: string;
   sexe: string;
   date_naissance: string;
   telephone: string;

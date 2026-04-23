@@ -22,7 +22,7 @@ const Patients: React.FC = () => {
     const fetchPatients = async () => {
       try {
         const response = await api.get('/patients');
-        setPatients(response.data.patients || []);
+        setPatients(response.data.data || []);
       } catch (error) {
         console.error('Failed to fetch patients:', error);
         setPatients([

@@ -70,7 +70,7 @@ const SecretaryDashboard: React.FC = () => {
         api.get('/patients')
       ]);
       setSpecialties(specRes.data);
-      setPatients(patRes.data.patients || []);
+      setPatients(patRes.data.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {

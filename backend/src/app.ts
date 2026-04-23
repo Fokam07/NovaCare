@@ -97,15 +97,15 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 // Authentication routes
-app.use('/auth', authRoutes);
+app.use('/api/auth', authRoutes);
 
 // Role-based routes
-app.use('/nurses', nurseRoutes);
-app.use('/doctors', doctorRoutes);
-app.use('/patients', patientRoutes);
-app.use('/consultations', consultationRoutes);
-app.use('/admin', adminRoutes);
-app.use('/secretary', secretaryRoutes);
+app.use('/api/nurses', nurseRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/patients', patientRoutes);
+app.use('/api/consultations', consultationRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/secretary', secretaryRoutes);
 
 // ── API Documentation ──────────────────────────────
 app.get('/', (_req: Request, res: Response) => {

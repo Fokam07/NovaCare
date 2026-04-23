@@ -74,11 +74,11 @@ router.get('/profile', async (req: Request, res: Response) => {
  */
 router.post('/patients', async (req: Request, res: Response) => {
   try {
-    const { sexe, date_naissance, telephone, adresse } = req.body;
+    const { nom, prenom, sexe, date_naissance, telephone, adresse } = req.body;
 
-    if (!sexe || !date_naissance || !telephone || !adresse) {
+    if (!nom || !prenom || !sexe || !date_naissance || !telephone || !adresse) {
       res.status(400).json({
-        error: 'Required fields: sexe, date_naissance, telephone, adresse',
+        error: 'Required fields: nom, prenom, sexe, date_naissance, telephone, adresse',
       });
       return;
     }
@@ -94,14 +94,15 @@ router.post('/patients', async (req: Request, res: Response) => {
     }
 
     const patient = await secretaryService.createPatientWithAccount(
-      { sexe, date_naissance, telephone, adresse },
+      { nom, prenom, sexe, date_naissance, telephone, adresse },
       req.user!.id,
       req.ip || 'unknown',
     );
 
     res.status(201).json({
       message: 'Patient created successfully',
-      data: patient,
+      success: true,
+      patient: patient,
     });
   } catch (error) {
     logger.error('Create patient error', { error });

@@ -78,7 +78,7 @@ const Layout: React.FC = () => {
           )}
 
           <div style={{ marginTop: 'auto', paddingTop: '2rem' }}>
-            <NavLink to="/profile" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+            <NavLink to="/settings" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
               <Settings size={20} /> Paramètres
             </NavLink>
             <button onClick={logout} className="nav-link" style={{ width: '100%', background: 'none', cursor: 'pointer', color: '#fca5a5' }}>

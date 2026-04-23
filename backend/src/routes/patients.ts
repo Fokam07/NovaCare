@@ -37,6 +37,31 @@ router.get('/:patientId/medical-data', authMiddleware, ipCaptureMiddleware, asyn
   }
 });
 
+// ── Get All Patients (for doctors, nurses, secretaries, admin) ────
+router.get('/', authMiddleware, ipCaptureMiddleware, async (req: Request, res: Response) => {
+  try {
+    // Check if user is authorized to view all patients
+    const allowedRoles = ['ADMIN', 'DOCTOR', 'SECRETARY', 'NURSE'];
+    if (!allowedRoles.includes(req.user!.role)) {
+      res.status(403).json({ error: 'Forbidden: Only healthcare professionals can view patients' });
+      return;
+    }
+
+    const patients = await patientService.getAllPatients();
+
+    await logAccess(req.user!.id, AUDIT_ACTIONS.PATIENT_VIEWED, 'patients:list', req.ip || 'unknown');
+
+    res.json({
+      message: 'Patients list retrieved',
+      data: patients,
+      total: patients.length,
+    });
+  } catch (error) {
+    logger.error('Get all patients error', { error });
+    res.status(500).json({ error: 'Failed to fetch patients' });
+  }
+});
+
 // All other patient routes require authentication and patient role
 router.use(authMiddleware, requirePatient(), ipCaptureMiddleware);
 
