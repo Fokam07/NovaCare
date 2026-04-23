@@ -36,9 +36,7 @@ const Home: React.FC = () => {
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '36px', height: '36px', background: 'var(--brand-blue)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Activity color="white" size={20} />
-            </div>
+            <img src="/logo.png" alt="Nova Care" style={{ width: '40px', height: '40px' }} />
             <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--brand-blue)', fontFamily: 'var(--font-heading)' }}>Nova Care</span>
           </div>
 
@@ -280,7 +278,7 @@ const Home: React.FC = () => {
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
             <div>
-              <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800" alt="Clinique Moderne" style={{ width: '100%', borderRadius: '30px', boxShadow: 'var(--shadow-lg)' }} />
+              <img src="/Fond.png" alt="Clinique Moderne" style={{ width: '100%', borderRadius: '30px', boxShadow: 'var(--shadow-lg)' }} />
             </div>
             <div>
               <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '2rem' }}>Nos Spécialités Médicales</h2>
@@ -323,7 +321,7 @@ const Home: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '4rem', marginBottom: '60px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
-                <Activity color="var(--sky-blue)" size={24} />
+                <img src="/logo.png" alt="Nova Care" style={{ width: '30px', height: '30px' }} />
                 <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nova Care</span>
               </div>
               <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
@@ -356,6 +354,7 @@ const Home: React.FC = () => {
               </ul>
             </div>
           </div>
+          <img src="/BAS Footer.png" alt="Nova Care Footer" style={{ width: '100%', maxHeight: '200px', objectFit: 'cover', marginBottom: '40px', borderRadius: '12px' }} />
           <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
             <p style={{ color: '#64748b', fontSize: '0.85rem' }}>© 2026 Nova Care Digital Clinic. Tous droits réservés.</p>
             <div style={{ display: 'flex', gap: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
