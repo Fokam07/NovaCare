@@ -11,6 +11,7 @@ import Patients from './pages/Patients';
 import Triage from './pages/Triage';
 import DossierMedical from './pages/DossierMedical';
 import Settings from './pages/Settings';
+import AddUser from './pages/AddUser';
 import AdminLogs from './pages/AdminLogs';
 import AdminUsers from './pages/AdminUsers';
 import Consultations from './pages/Consultations';
@@ -34,6 +35,7 @@ const App: React.FC = () => {
              <Route path="/consultations" element={<Consultations />} />
              <Route path="/admin/logs" element={<AdminLogs />} />
              <Route path="/admin/users" element={<AdminUsers />} />
+             <Route path="/admin/add-user" element={<AddUser />} />
              <Route path="/profile" element={<Settings />} />
              <Route path="/settings" element={<Settings />} />
              <Route path="/secretary" element={<SecretaryDashboard />} />

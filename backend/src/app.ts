@@ -96,6 +96,25 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
+// ── Public Endpoints ──────────────────────────────
+// Get all specialties (no auth required)
+app.get('/api/specialties', async (_req: Request, res: Response) => {
+  try {
+    const specialties = await prisma.specialty.findMany({
+      select: {
+        id: true,
+        name: true,
+        description: true,
+      },
+    });
+
+    res.json(specialties);
+  } catch (error) {
+    logger.error('Get specialties error', { error });
+    res.status(500).json({ error: 'Failed to fetch specialties' });
+  }
+});
+
 // Authentication routes
 app.use('/api/auth', authRoutes);
 

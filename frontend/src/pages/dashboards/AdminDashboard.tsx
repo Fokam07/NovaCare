@@ -9,8 +9,10 @@ import {
   Lock,
   Mail
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const AdminDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const users = [
     { id: '1', name: 'Alice Admin', email: 'alice@novacare.com', role: 'ADMIN', status: 'Actif' },
     { id: '2', name: 'Bob Doctor', email: 'bob@novacare.com', role: 'DOCTOR', status: 'Actif' },
@@ -40,7 +42,11 @@ const AdminDashboard: React.FC = () => {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <button className="btn btn-primary" style={{ height: 'fit-content' }}>
+          <button 
+            onClick={() => navigate('/admin/add-user')}
+            className="btn btn-primary" 
+            style={{ height: 'fit-content' }}
+          >
             <UserPlus size={20} /> Ajouter un Utilisateur
           </button>
         </div>
