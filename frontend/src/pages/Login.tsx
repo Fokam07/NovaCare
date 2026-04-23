@@ -32,18 +32,8 @@ const Login: React.FC = () => {
     <div className="auth-page animate-fade">
       <div className="glass-panel card-auth">
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <div style={{ 
-            width: '64px', 
-            height: '64px', 
-            background: 'var(--brand-blue)', 
-            borderRadius: '16px', 
-            display: 'inline-flex', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            marginBottom: '1.5rem',
-            boxShadow: '0 8px 16px rgba(15, 61, 142, 0.4)'
-          }}>
-            <Lock color="white" size={32} />
+          <div style={{ marginBottom: '1.5rem' }}>
+            <img src="/logo.png" alt="Nova Care" style={{ height: '60px', objectFit: 'contain' }} />
           </div>
           <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Bienvenue</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Connectez-vous à Nova Care</p>
@@ -81,7 +71,7 @@ const Login: React.FC = () => {
           <div className="input-group" style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <label className="input-label" style={{ marginBottom: 0 }}>Mot de passe</label>
-              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--sky-blue)', textDecoration: 'none' }}>Oublié ?</a>
+              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--brand-green)', textDecoration: 'none' }}>Oublié ?</a>
             </div>
             <div className="input-wrapper">
               <Lock className="input-icon" size={20} />
@@ -103,7 +93,7 @@ const Login: React.FC = () => {
         </form>
 
         <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--sky-blue)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
+          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--brand-green)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
         </div>
       </div>
     </div>

@@ -43,10 +43,10 @@ const DoctorDashboard: React.FC = () => {
                 onClick={() => setSelectedPatient(p)}
                 style={{ 
                   padding: '1rem', 
-                  background: selectedPatient?.id === p.id ? 'rgba(42, 168, 224, 0.15)' : 'rgba(15, 23, 42, 0.4)', 
+                  background: selectedPatient?.id === p.id ? 'rgba(5, 150, 105, 0.15)' : 'var(--bg-dark)', 
                   borderRadius: '12px',
                   cursor: 'pointer',
-                  border: selectedPatient?.id === p.id ? '1px solid var(--sky-blue)' : '1px solid transparent',
+                  border: selectedPatient?.id === p.id ? '1px solid var(--brand-green)' : '1px solid transparent',
                   transition: 'all 0.2s'
                 }}
               >
@@ -84,10 +84,10 @@ const DoctorDashboard: React.FC = () => {
                 <textarea style={{ 
                   width: '100%', 
                   padding: '14px', 
-                  background: 'rgba(15, 23, 42, 0.6)', 
+                  background: 'var(--bg-dark)', 
                   border: '1px solid var(--glass-border)',
                   borderRadius: '12px',
-                  color: 'white',
+                  color: 'var(--text-main)',
                   minHeight: '150px'
                 }} placeholder="Résultats de l'examen clinique..."></textarea>
               </div>
@@ -99,10 +99,10 @@ const DoctorDashboard: React.FC = () => {
                   <textarea style={{ 
                     width: '100%', 
                     padding: '14px', 
-                    background: 'rgba(15, 23, 42, 0.6)', 
+                    background: 'var(--bg-dark)', 
                     border: '1px solid var(--glass-border)',
                     borderRadius: '12px',
-                    color: 'white',
+                    color: 'var(--text-main)',
                     minHeight: '100px'
                   }} placeholder="Nom médicament, dosage, fréquence..."></textarea>
                 </div>

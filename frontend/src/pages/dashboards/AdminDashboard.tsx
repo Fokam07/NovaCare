@@ -22,7 +22,7 @@ const AdminDashboard: React.FC = () => {
     <div className="animate-fade">
       <div className="stat-grid">
         <div className="glass-panel stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)' }}>
+          <div className="stat-icon" style={{ background: 'rgba(5, 150, 105, 0.1)', color: 'var(--brand-green)' }}>
             <Users size={28} />
           </div>
           <div>

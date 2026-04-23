@@ -23,7 +23,7 @@ const PatientDashboard: React.FC = () => {
     <div className="animate-fade">
       <div className="stat-grid">
         <div className="glass-panel stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)' }}>
+          <div className="stat-icon" style={{ background: 'rgba(5, 150, 105, 0.1)', color: 'var(--brand-green)' }}>
             <Calendar size={28} />
           </div>
           <div>
@@ -32,7 +32,7 @@ const PatientDashboard: React.FC = () => {
           </div>
         </div>
         <div className="glass-panel stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(38, 191, 165, 0.1)', color: 'var(--turquoise)' }}>
+          <div className="stat-icon" style={{ background: 'rgba(38, 191, 165, 0.1)', color: 'var(--brand-turquoise)' }}>
             <FileText size={28} />
           </div>
           <div>
@@ -69,7 +69,7 @@ const PatientDashboard: React.FC = () => {
                     <span className="badge badge-success">{c.status}</span>
                   </td>
                   <td>
-                    <button style={{ background: 'none', border: 'none', color: 'var(--sky-blue)', cursor: 'pointer' }}>
+                    <button style={{ background: 'none', border: 'none', color: 'var(--brand-green)', cursor: 'pointer' }}>
                       <ArrowRight size={18} />
                     </button>
                   </td>
@@ -85,9 +85,9 @@ const PatientDashboard: React.FC = () => {
             {prescriptions.map(p => (
               <div key={p.id} style={{ 
                 padding: '1rem', 
-                background: 'rgba(15, 23, 42, 0.4)', 
+                background: 'rgba(5, 150, 105, 0.05)', 
                 borderRadius: '12px',
-                borderLeft: '4px solid var(--sky-blue)'
+                borderLeft: '4px solid var(--brand-green)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                   <span style={{ fontWeight: 600 }}>{p.medicine}</span>

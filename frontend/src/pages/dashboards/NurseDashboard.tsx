@@ -127,10 +127,10 @@ const NurseDashboard: React.FC = () => {
               <select style={{ 
                 width: '100%', 
                 padding: '14px', 
-                background: 'rgba(15, 23, 42, 0.6)', 
+                background: 'var(--bg-dark)', 
                 border: '1px solid var(--glass-border)',
                 borderRadius: '12px',
-                color: 'white'
+                color: 'var(--text-main)'
               }}>
                 <option value="1" style={{ background: '#7f1d1d' }}>CODE ROUGE (Immédiat)</option>
                 <option value="2" style={{ background: '#9a3412' }}>CODE ORANGE (Très Urgent)</option>
@@ -143,10 +143,10 @@ const NurseDashboard: React.FC = () => {
               <textarea style={{ 
                 width: '100%', 
                 padding: '14px', 
-                background: 'rgba(15, 23, 42, 0.6)', 
+                background: 'var(--bg-dark)', 
                 border: '1px solid var(--glass-border)',
                 borderRadius: '12px',
-                color: 'white',
+                color: 'var(--text-main)',
                 minHeight: '120px'
               }} placeholder="Détails des symptômes observés..."></textarea>
             </div>
