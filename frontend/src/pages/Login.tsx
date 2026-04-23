@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Loader2, ArrowRight } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Loader2, ArrowRight, Mail, Lock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api';
 
 const Login: React.FC = () => {
@@ -28,67 +28,89 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="auth-page animate-fade">
-      <div className="glass-panel card-auth">
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <img src="/logo.png" alt="Nova Care" style={{ width: '180px', height: '180px', marginBottom: '2rem', display: 'block', margin: '0 auto 2rem', objectFit: 'contain' }} />
-          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.75rem', fontWeight: 'bold', color: 'var(--brand-blue)' }}>Bienvenue</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1rem', letterSpacing: '0.3px' }}>Connectez-vous à Nova Care</p>
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%' }}>
+      {/* Gauche - Formulaire */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', backgroundColor: 'var(--bg-dark)' }} className="animate-fade">
+        <div style={{ width: '100%', maxWidth: '420px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+            <img src="/logo.png" alt="Nova Care" style={{ width: '120px', height: '120px', marginBottom: '1.5rem', display: 'block', margin: '0 auto 1.5rem', objectFit: 'contain' }} />
+            <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: '700', color: 'var(--brand-green)' }}>Connexion</h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', letterSpacing: '0.2px' }}>Nova Care - Système de Gestion Médicale</p>
+          </div>
+
+          {error && (
+            <div style={{ 
+              background: 'rgba(239, 68, 68, 0.1)', 
+              borderLeft: '4px solid var(--danger)', 
+              padding: '1rem', 
+              borderRadius: '8px',
+              marginBottom: '1.75rem',
+              color: '#fca5a5',
+              fontSize: '0.9rem'
+            }}>
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="input-group">
+              <label className="input-label">Adresse E-mail</label>
+              <div className="input-wrapper">
+                <Mail size={18} className="input-icon" />
+                <input
+                  type="email"
+                  placeholder="medecin@nova.care"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="input-group" style={{ marginBottom: '2rem' }}>
+              <label className="input-label">Mot de passe</label>
+              <div className="input-wrapper">
+                <Lock size={18} className="input-icon" />
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '14px', fontSize: '1rem', fontWeight: '600' }} disabled={loading}>
+              {loading ? <Loader2 className="animate-spin" /> : (
+                <>Se connecter <ArrowRight size={18} /></>
+              )}
+            </button>
+          </form>
         </div>
-
-        {error && (
-          <div style={{ 
-            background: 'rgba(239, 68, 68, 0.1)', 
-            borderLeft: '4px solid var(--danger)', 
-            padding: '1rem', 
-            borderRadius: '8px',
-            marginBottom: '1.5rem',
-            color: '#fca5a5',
-            fontSize: '0.9rem'
-          }}>
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="input-group">
-            <label className="input-label">Adresse E-mail</label>
-            <div className="input-wrapper">
-              <input
-                type="email"
-                placeholder="medecin@nova.care"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="input-group" style={{ marginBottom: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <label className="input-label" style={{ marginBottom: 0 }}>Mot de passe</label>
-              <a href="#" style={{ fontSize: '0.8rem', color: 'var(--sky-blue)', textDecoration: 'none' }}>Oublié ?</a>
-            </div>
-            <div className="input-wrapper">
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '14px' }} disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" /> : (
-              <>Se connecter <ArrowRight size={18} /></>
-            )}
-          </button>
-        </form>
-
-
       </div>
+
+      {/* Droite - Image de fond */}
+      <div style={{ 
+        flex: 1, 
+        backgroundImage: 'url(/fond.png)', 
+        backgroundSize: 'cover', 
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }} className="animate-fade">
+      </div>
+
+      {/* Responsive: masquer droite sur petit écran */}
+      <style>{`
+        @media (max-width: 1024px) {
+          div[style*="flex: 1"][style*="backgroundImage"] {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };
