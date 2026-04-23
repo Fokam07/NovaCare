@@ -30,13 +30,16 @@ const Home: React.FC = () => {
     <div className="landing-page" style={{ background: 'var(--bg-dark)', color: 'var(--text-main)', minHeight: '100vh', fontFamily: 'var(--font-main)' }}>
       {/* ── Navbar ────────────────────────────────────────── */}
       <nav style={{
-        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.9)',
-        backdropFilter: 'blur(10px)', borderBottom: '1px solid #e2e8f0', zIndex: 1000,
-        padding: '1rem 0'
+        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.5)',
+        backdropFilter: 'blur(15px)', borderBottom: '1px solid rgba(14, 165, 233, 0.1)', zIndex: 1000,
+        padding: '0.8rem 0', transition: 'all 0.3s ease'
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img src="/logo.png" alt="Nova Care" style={{ height: '40px', objectFit: 'contain' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <Heart color="var(--brand-green)" size={40} fill="var(--brand-green)" fillOpacity={0.1} />
+            <span style={{ fontSize: '1.8rem', fontWeight: '800', color: 'var(--brand-green)', letterSpacing: '2px', textTransform: 'uppercase', fontFamily: 'var(--font-heading)' }}>
+              NOVA CARE
+            </span>
           </div>
 
           <div style={{ display: 'none', gap: '2rem', alignItems: 'center' }} className="nav-links-desktop">
@@ -48,9 +51,30 @@ const Home: React.FC = () => {
 
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             {isAuthenticated ? (
-              <Link to="/dashboard" className="btn btn-primary" style={{ padding: '8px 20px', borderRadius: '10px' }}>Dashboard</Link>
+              <Link to="/dashboard" className="btn btn-primary btn-glow" style={{ padding: '10px 25px', borderRadius: '12px' }}>Dashboard</Link>
             ) : (
-              <Link to="/login" style={{ textDecoration: 'none', color: 'var(--brand-green)', fontWeight: '600' }}>Se connecter</Link>
+              <Link to="/login" className="btn btn-primary btn-glow" style={{ 
+                padding: '8px 25px 8px 10px', 
+                borderRadius: '50px', 
+                color: 'white', 
+                textDecoration: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px'
+              }}>
+                <div style={{ 
+                  width: '36px', 
+                  height: '36px', 
+                  borderRadius: '50%', 
+                  background: 'rgba(255, 255, 255, 0.2)', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center' 
+                }}>
+                  <User size={20} />
+                </div>
+                <span style={{ fontWeight: '700' }}>SE CONNECTER</span>
+              </Link>
             )}
           </div>
         </div>
@@ -58,9 +82,14 @@ const Home: React.FC = () => {
 
       {/* ── Hero Section ───────────────────────────────────── */}
       <header style={{
-        padding: '160px 2rem 100px',
-        background: 'radial-gradient(circle at top right, rgba(5, 150, 105, 0.05), transparent), radial-gradient(circle at bottom left, rgba(38, 191, 165, 0.05), transparent)',
-        textAlign: 'center'
+        padding: '240px 2rem 160px',
+        backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6)), url("/Fond.png")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center 20%',
+        backgroundAttachment: 'fixed',
+        textAlign: 'center',
+        position: 'relative',
+        marginTop: '0'
       }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           <span style={{
@@ -133,20 +162,23 @@ const Home: React.FC = () => {
       </section>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <footer style={{ background: '#0f172a', color: 'white', padding: '80px 2rem 40px' }}>
+      <footer style={{
+        backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.8)), url("/BAS Footer.png")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        color: '#1e293b',
+        padding: '100px 2rem 40px'
+      }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '4rem', marginBottom: '60px' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem', paddingLeft: '8px' }}>
-                <img src="/logo.png" alt="Nova Care" style={{ height: '32px', objectFit: 'contain' }} />
-              </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.6' }}>
+              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: '1.7', fontWeight: '500' }}>
                 L'innovation au service de la vie. Votre santé, notre engagement quotidien.
               </p>
             </div>
             <div>
-              <h4 style={{ marginBottom: '1.5rem' }}>Liens Rapides</h4>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+              <h4 style={{ marginBottom: '1.5rem', color: 'var(--brand-green)' }}>Liens Rapides</h4>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#475569', fontSize: '0.9rem' }}>
                 <li>Accueil</li>
                 <li>Services</li>
                 <li>Espaces</li>
@@ -154,23 +186,23 @@ const Home: React.FC = () => {
               </ul>
             </div>
             <div>
-              <h4 style={{ marginBottom: '1.5rem' }}>Contact</h4>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+              <h4 style={{ marginBottom: '1.5rem', color: 'var(--brand-green)' }}>Contact</h4>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#475569', fontSize: '0.9rem' }}>
                 <li>contact@novacare.com</li>
                 <li>+33 1 23 45 67 89</li>
                 <li>12 Rue de l'Innovation, Paris</li>
               </ul>
             </div>
             <div>
-              <h4 style={{ marginBottom: '1.5rem' }}>Horaires</h4>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+              <h4 style={{ marginBottom: '1.5rem', color: 'var(--brand-green)' }}>Horaires</h4>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#475569', fontSize: '0.9rem' }}>
                 <li>Horaire de visite : 08h00 - 20h00</li>
                 <li>Samedi : 09h00 - 18h00</li>
                 <li>Urgences : 24h/7j</li>
               </ul>
             </div>
           </div>
-          <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ borderTop: '1px solid rgba(15, 150, 105, 0.15)', paddingTop: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
             <p style={{ color: '#64748b', fontSize: '0.85rem' }}>© 2026 Nova Care Digital Clinic. Tous droits réservés.</p>
             <div style={{ display: 'flex', gap: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
               <span>Confidentialité</span>
