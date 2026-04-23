@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Users, Heart, Search, AlertCircle, CheckCircle2, Clock, UserPlus, Loader2 } from 'lucide-react';
-import api from '../api';
+import api from '../../api';
 
 interface Patient {
   id: string;
