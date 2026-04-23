@@ -51,10 +51,13 @@ const DoctorDashboard: React.FC = () => {
     try {
       setLoading(true);
       const response = await api.get('/doctors/my-patients');
-      setMyPatients(response.data.data || response.data || []);
-      console.log('✅ Patients du docteur récupérés:', response.data);
+      const patients = Array.isArray(response.data.data) ? response.data.data : 
+                       Array.isArray(response.data) ? response.data : [];
+      setMyPatients(patients);
+      console.log('✅ Patients du docteur récupérés:', patients);
     } catch (error) {
       console.error('❌ Erreur lors de la récupération des patients:', error);
+      setMyPatients([]);
     } finally {
       setLoading(false);
     }

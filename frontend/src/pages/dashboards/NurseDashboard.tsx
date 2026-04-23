@@ -33,10 +33,13 @@ const NurseDashboard: React.FC = () => {
     try {
       setLoading(true);
       const response = await api.get('/nurses/patients');
-      setMyPatients(response.data.data || response.data || []);
-      console.log('✅ Patients assignés à l\'infirmière:', response.data);
+      const patients = Array.isArray(response.data.data) ? response.data.data : 
+                       Array.isArray(response.data) ? response.data : [];
+      setMyPatients(patients);
+      console.log('✅ Patients assignés à l\'infirmière:', patients);
     } catch (error) {
       console.error('❌ Erreur lors de la récupération des patients:', error);
+      setMyPatients([]);
     } finally {
       setLoading(false);
     }
