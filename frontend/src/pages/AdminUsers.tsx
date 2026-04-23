@@ -112,7 +112,12 @@ const AdminUsers: React.FC = () => {
   };
 
   if (loading) {
-    return <div className="animate-fade" style={{ padding: '2rem', textAlign: 'center' }}>Chargement...</div>;
+    return (
+      <div className="animate-fade" style={{ padding: '2rem', textAlign: 'center' }}>
+        <div>Chargement...</div>
+        {error && <div style={{ color: 'red', marginTop: '1rem' }}>Erreur: {error}</div>}
+      </div>
+    );
   }
 
   return (
@@ -255,7 +260,7 @@ const AdminUsers: React.FC = () => {
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                     <button 
                       className="btn btn-secondary" 
-                      onClick={() => handleEdit(user)}
+                      onClick={() => handleEdit(u)}
                       style={{ padding: '8px 12px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}
                       title="Éditer"
                     >
@@ -263,7 +268,7 @@ const AdminUsers: React.FC = () => {
                     </button>
                     <button 
                       className="btn btn-secondary" 
-                      onClick={() => handleDelete(user.id)}
+                      onClick={() => handleDelete(u.id)}
                       style={{ padding: '8px 12px', fontSize: '0.9rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '6px' }}
                       title="Supprimer"
                     >
