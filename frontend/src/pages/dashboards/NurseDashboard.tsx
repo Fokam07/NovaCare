@@ -1,31 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Activity, 
-  ClipboardCheck, 
-  Search,
-  Thermometer,
-  Heart,
-  TrendingUp,
   Users,
-  Clock
+  Loader2,
+  Thermometer
 } from 'lucide-react';
-import NurseVitalSigns from '../dashboards/NurseVitalSigns';
+import api from '../../api';
+import NurseVitalSigns from './NurseVitalSigns';
+
+interface Patient {
+  id: string;
+  nom: string;
+  prenom: string;
+  sexe: string;
+  date_naissance: string;
+  telephone: string;
+  adresse: string;
+  assigned_doctor_id?: string;
+}
 
 const NurseDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'vitals' | 'triage' | 'workload'>('vitals');
+  const [activeTab, setActiveTab] = useState<'vitals' | 'workload'>('vitals');
+  const [myPatients, setMyPatients] = useState<Patient[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const workloadData = [
-    { id: 'PAT-001', name: 'Jean Dupont', status: 'Stable', lastVitals: '10 min' },
-    { id: 'PAT-002', name: 'Marie Curie', status: 'À surveiller', lastVitals: '2h 30m' },
-    { id: 'PAT-003', name: 'Paul Atreides', status: 'Stable', lastVitals: '5 min' },
-  ];
+  // Fetch assigned patients
+  useEffect(() => {
+    fetchMyPatients();
+  }, []);
+
+  const fetchMyPatients = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/nurses/patients');
+      setMyPatients(response.data.data || response.data || []);
+      console.log('✅ Patients assignés à l\'infirmière:', response.data);
+    } catch (error) {
+      console.error('❌ Erreur lors de la récupération des patients:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="animate-fade">
       {/* Header */}
       <div style={{ marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
-          👩‍⚕️ Dashboard Infirmier
+          👩‍⚕️ Dashboard Infirmière
         </h1>
         <p style={{ color: 'var(--text-muted)' }}>Suivi des patients et enregistrement des signes vitaux</p>
       </div>
@@ -34,8 +56,7 @@ const NurseDashboard: React.FC = () => {
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
         {[
           { id: 'vitals', icon: Activity, label: 'Signes Vitaux' },
-          { id: 'triage', icon: ClipboardCheck, label: 'Triage' },
-          { id: 'workload', icon: Users, label: 'Ma Charge' }
+          { id: 'workload', icon: Users, label: 'Mes Patients' }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -55,7 +76,7 @@ const NurseDashboard: React.FC = () => {
               fontSize: '0.95rem'
             }}
           >
-            <tab.icon size={18} />
+            <Activity size={18} />
             {tab.label}
           </button>
         ))}
@@ -66,92 +87,70 @@ const NurseDashboard: React.FC = () => {
         <NurseVitalSigns />
       )}
 
-      {activeTab === 'triage' && (
-        <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>Triage & Urgence</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Évaluation de l'urgence des patients</p>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
-            {[
-              { severity: 'VERT', description: 'Situations peu urgentes', color: '#22c55e', count: 5 },
-              { severity: 'JAUNE', description: 'Situations urgentes', color: '#eab308', count: 2 },
-              { severity: 'ORANGE', description: 'Situations très urgentes', color: '#f59e0b', count: 1 },
-              { severity: 'ROUGE', description: 'Situations prioritaires', color: '#ef4444', count: 0 }
-            ].map((item) => (
-              <div
-                key={item.severity}
-                style={{
-                  padding: '1.5rem',
-                  background: 'var(--glass)',
-                  borderLeft: `4px solid ${item.color}`,
-                  borderRadius: '12px',
-                  border: '1px solid var(--glass-border)'
-                }}
-              >
-                <div style={{ fontSize: '0.85rem', color: item.color, fontWeight: 'bold', marginBottom: '0.5rem' }}>
-                  CODE {item.severity}
-                </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>
-                  {item.count}
-                </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                  {item.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {activeTab === 'workload' && (
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>Ma Charge de Travail</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Patients assignés et leur statut</p>
+          <h2 style={{ marginBottom: '1.5rem' }}>👥 Ma Charge de Travail</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Patients assignés par les docteurs pour suivi</p>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {workloadData.map((patient) => (
-              <div
-                key={patient.id}
-                style={{
-                  padding: '1.5rem',
-                  background: 'var(--glass)',
-                  borderRadius: '12px',
-                  border: '1px solid var(--glass-border)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center'
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>
-                    {patient.name}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                    ID: {patient.id}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                      <Clock size={14} style={{ display: 'inline', marginRight: '0.25rem' }} />
-                      Derniers vitaux
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '2rem' }}>
+              <Loader2 className="animate-spin" size={24} style={{ margin: '0 auto' }} />
+              <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>Chargement des patients...</p>
+            </div>
+          ) : myPatients.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+              <Users size={48} style={{ opacity: 0.3, margin: '0 auto' }} />
+              <p>Aucun patient assigné</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {myPatients.map((patient) => (
+                <div
+                  key={patient.id}
+                  style={{
+                    padding: '1.5rem',
+                    background: 'var(--glass)',
+                    borderRadius: '12px',
+                    border: '1px solid var(--glass-border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600, marginBottom: '0.25rem', fontSize: '1rem' }}>
+                      {patient.prenom} {patient.nom}
                     </div>
-                    <div style={{ fontWeight: 600 }}>{patient.lastVitals}</div>
+                    <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+                      ID: {patient.id}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      📍 {patient.adresse}
+                    </div>
                   </div>
-                  <div style={{
-                    padding: '0.5rem 1rem',
-                    background: patient.status === 'Stable' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-                    color: patient.status === 'Stable' ? 'var(--success)' : 'var(--warning)',
-                    borderRadius: '8px',
-                    fontSize: '0.85rem',
-                    fontWeight: 600
-                  }}>
-                    {patient.status}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Thermometer size={14} />
+                        Signes vitaux
+                      </div>
+                      <div style={{ fontWeight: 600 }}>À enregistrer</div>
+                    </div>
+                    <div style={{
+                      padding: '0.5rem 1rem',
+                      background: 'rgba(34, 197, 94, 0.2)',
+                      color: 'var(--success)',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      fontWeight: 600
+                    }}>
+                      ✓ Assigné
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -159,4 +158,3 @@ const NurseDashboard: React.FC = () => {
 };
 
 export default NurseDashboard;
-          
