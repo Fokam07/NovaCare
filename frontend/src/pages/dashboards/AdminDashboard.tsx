@@ -14,14 +14,24 @@ import { useNavigate } from 'react-router-dom';
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const users = [
-    { id: '1', name: 'Alice Admin', email: 'alice@novacare.com', role: 'ADMIN', status: 'Actif' },
-    { id: '2', name: 'Bob Doctor', email: 'bob@novacare.com', role: 'DOCTOR', status: 'Actif' },
-    { id: '3', name: 'Charlie Nurse', email: 'charlie@novacare.com', role: 'NURSE', status: 'En congé' },
+    { id: '1', name: 'Alice Admin', email: 'alice@nova.care', role: 'ADMIN', status: 'Actif' },
+    { id: '2', name: 'Bob Doctor', email: 'bob@nova.care', role: 'DOCTOR', status: 'Actif' },
+    { id: '3', name: 'Charlie Nurse', email: 'charlie@nova.care', role: 'NURSE', status: 'En congé' },
     { id: '4', name: 'David Patient', email: 'david@gmail.com', role: 'PATIENT', status: 'Inactif' },
   ];
 
   return (
     <div className="animate-fade">
+      {/* Header avec Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', paddingBottom: '2rem', borderBottom: '2px solid var(--glass-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
+            🔐 Tableau de Bord Admin
+          </h1>
+          <p style={{ color: 'var(--text-muted)' }}>Gestion des utilisateurs et audits système</p>
+        </div>
+        <img src="/logo.png" alt="Nova Care" style={{ height: '80px', width: 'auto', objectFit: 'contain' }} />
+      </div>
       <div className="stat-grid">
         <div className="glass-panel stat-card">
           <div className="stat-icon" style={{ background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)' }}>

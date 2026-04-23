@@ -172,9 +172,9 @@ const NurseVitalSigns: React.FC = () => {
                 width: '100%',
                 padding: '10px',
                 borderRadius: '8px',
-                background: 'var(--glass)',
-                color: 'white',
-                border: '1px solid var(--glass-border)',
+                background: 'var(--white)',
+                color: 'var(--text-main)',
+                border: '1px solid #e2e8f0',
                 cursor: 'pointer'
               }}
             >

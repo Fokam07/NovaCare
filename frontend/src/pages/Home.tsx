@@ -272,7 +272,7 @@ const Home: React.FC = () => {
             <div>
               <h4 style={{ marginBottom: '1.5rem' }}>Contact</h4>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
-                <li>contact@novacare.com</li>
+                <li>contact@nova.care</li>
                 <li>+33 1 23 45 67 89</li>
                 <li>12 Rue de l'Innovation, Paris</li>
               </ul>

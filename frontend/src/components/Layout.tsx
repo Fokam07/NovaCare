@@ -21,20 +21,8 @@ const Layout: React.FC = () => {
   return (
     <div className="dashboard-layout">
       <aside className="sidebar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '3.5rem', paddingLeft: '8px' }}>
-          <div style={{ 
-            width: '40px', 
-            height: '40px', 
-            background: 'var(--brand-blue)', 
-            borderRadius: '10px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 10px rgba(15, 61, 142, 0.4)'
-          }}>
-            <Activity color="white" size={24} />
-          </div>
-          <span style={{ fontSize: '1.4rem', fontWeight: 'bold', fontFamily: 'var(--font-heading)' }}>NovaCare</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '3.5rem', paddingLeft: '8px' }}>
+          <img src="/logo.png" alt="Nova Care" style={{ height: '50px', width: 'auto', objectFit: 'contain' }} />
         </div>
 
         <nav className="sidebar-nav">

@@ -56,7 +56,7 @@ const Login: React.FC = () => {
             <div className="input-wrapper">
               <input
                 type="email"
-                placeholder="medecin@novacare.com"
+                placeholder="medecin@nova.care"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

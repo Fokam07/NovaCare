@@ -92,6 +92,16 @@ const DoctorDashboard: React.FC = () => {
 
   return (
     <div className="animate-fade">
+      {/* Header avec Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', paddingBottom: '2rem', borderBottom: '2px solid var(--glass-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
+            👨‍⚕️ Dashboard Médecin
+          </h1>
+          <p style={{ color: 'var(--text-muted)' }}>Consultations et suivi des patients assignés</p>
+        </div>
+        <img src="/logo.png" alt="Nova Care" style={{ height: '80px', width: 'auto', objectFit: 'contain' }} />
+      </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '2rem' }}>
         
         {/* Patient List Section */}

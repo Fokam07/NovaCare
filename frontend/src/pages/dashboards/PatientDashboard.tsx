@@ -21,6 +21,16 @@ const PatientDashboard: React.FC = () => {
 
   return (
     <div className="animate-fade">
+      {/* Header avec Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', paddingBottom: '2rem', borderBottom: '2px solid var(--glass-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
+            🏥 Mon Espace Santé
+          </h1>
+          <p style={{ color: 'var(--text-muted)' }}>Consultation de votre historique médical</p>
+        </div>
+        <img src="/logo.png" alt="Nova Care" style={{ height: '80px', width: 'auto', objectFit: 'contain' }} />
+      </div>
       <div className="stat-grid">
         <div className="glass-panel stat-card">
           <div className="stat-icon" style={{ background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)' }}>

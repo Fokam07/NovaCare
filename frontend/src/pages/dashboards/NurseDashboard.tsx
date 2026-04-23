@@ -47,12 +47,15 @@ const NurseDashboard: React.FC = () => {
 
   return (
     <div className="animate-fade">
-      {/* Header */}
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
-          👩‍⚕️ Dashboard Infirmière
-        </h1>
-        <p style={{ color: 'var(--text-muted)' }}>Suivi des patients et enregistrement des signes vitaux</p>
+      {/* Header avec Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', paddingBottom: '2rem', borderBottom: '2px solid var(--glass-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
+            👩‍⚕️ Dashboard Infirmière
+          </h1>
+          <p style={{ color: 'var(--text-muted)' }}>Suivi des patients et enregistrement des signes vitaux</p>
+        </div>
+        <img src="/logo.png" alt="Nova Care" style={{ height: '80px', width: 'auto', objectFit: 'contain' }} />
       </div>
 
       {/* Tab Navigation */}

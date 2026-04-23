@@ -105,10 +105,10 @@ const Consultations: React.FC = () => {
             onChange={(e) => setFilterStatus(e.target.value)}
             style={{ 
               padding: '12px 1rem', 
-              background: 'var(--glass)', 
-              border: '1px solid var(--glass-border)', 
+              background: 'var(--white)', 
+              border: '1px solid #e2e8f0', 
               borderRadius: '12px',
-              color: 'white',
+              color: 'var(--text-main)',
               minWidth: '150px'
             }}>
             <option>Tous</option>

@@ -199,11 +199,15 @@ const SecretaryDashboard: React.FC = () => {
 
   return (
     <div className="animate-fade" style={{ padding: '2rem' }}>
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
-          📋 Gestion Patients
-        </h1>
-        <p style={{ color: 'var(--text-muted)' }}>Créer, assigner et gérer les patients</p>
+      {/* Header avec Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2.5rem', paddingBottom: '2rem', borderBottom: '2px solid var(--glass-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
+            📋 Gestion Patients
+          </h1>
+          <p style={{ color: 'var(--text-muted)' }}>Créer, assigner et gérer les patients</p>
+        </div>
+        <img src="/logo.png" alt="Nova Care" style={{ height: '80px', width: 'auto', objectFit: 'contain' }} />
       </div>
 
       {/* Tabs */}
@@ -264,7 +268,7 @@ const SecretaryDashboard: React.FC = () => {
                 <select
                   value={formData.sexe}
                   onChange={(e) => setFormData({ ...formData, sexe: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--glass)', color: 'white', border: '1px solid var(--glass-border)' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--white)', color: 'var(--text-main)', border: '1px solid #e2e8f0' }}
                 >
                   <option value="M">Homme</option>
                   <option value="F">Femme</option>
@@ -375,7 +379,7 @@ const SecretaryDashboard: React.FC = () => {
                 <select
                   value={assignData.specialtyId}
                   onChange={(e) => setAssignData({ ...assignData, specialtyId: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--glass)', color: 'white', border: '1px solid var(--glass-border)' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--white)', color: 'var(--text-main)', border: '1px solid #e2e8f0' }}
                 >
                   <option value="">-- Sélectionner --</option>
                   {specialties.map(s => (
@@ -409,7 +413,7 @@ const SecretaryDashboard: React.FC = () => {
                     <select
                       value={assignData.doctorId}
                       onChange={(e) => setAssignData({ ...assignData, doctorId: e.target.value })}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--glass)', color: 'white', border: '1px solid var(--glass-border)' }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--white)', color: 'var(--text-main)', border: '1px solid #e2e8f0' }}
                     >
                       <option value="">-- Sélectionner --</option>
                       {doctors.map(d => (
