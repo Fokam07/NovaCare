@@ -9,6 +9,7 @@ import * as vitalSignsService from '../services/vital-signs';
 import { CreateConsultationDTO } from '../types';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import logger from '../utils/logger';
+import { prisma } from '../db/prisma';
 
 const router = Router();
 
@@ -141,11 +142,8 @@ router.get('/triages', async (req: Request, res: Response) => {
     }
 
     const triages = await triageService.getDoctorTriages(doctorData.id);
-
-    res.json({
-      message: 'Triages retrieved',
-      data: triages,
-    });
+    console.log('📋 [GET /doctors/triages] Returning triages:', triages?.length || 0, 'triages');
+    res.json(triages);
   } catch (error) {
     logger.error('Get triages error', { error });
     res.status(500).json({ error: 'Failed to fetch triages' });
@@ -213,6 +211,23 @@ router.get('/triages/:triageId', async (req: Request, res: Response) => {
 router.get('/patients/:patientId/vital-signs', async (req: Request, res: Response) => {
   try {
     const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
+    
+    // Verify patient is assigned to this doctor
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const patient = await prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+
+    if (!patient || patient.assigned_doctor_id !== doctorData.id) {
+      res.status(403).json({ error: 'Patient not assigned to you' });
+      return;
+    }
+
     const vitalSigns = await vitalSignsService.getPatientVitalSigns(patientId);
     const latest = await vitalSignsService.getLatestVitalSigns(patientId);
 
@@ -266,6 +281,16 @@ router.post('/consultations', async (req: Request, res: Response) => {
     const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
     if (!doctorData) {
       res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    // Verify patient is assigned to this doctor
+    const patient = await prisma.patient.findUnique({
+      where: { id: patient_id },
+    });
+
+    if (!patient || patient.assigned_doctor_id !== doctorData.id) {
+      res.status(403).json({ error: 'Patient not assigned to you' });
       return;
     }
 
@@ -486,6 +511,154 @@ router.post('/consultations/:consultationId/prescriptions', async (req: Request,
   } catch (error) {
     logger.error('Add prescription error', { error });
     res.status(500).json({ error: 'Failed to add prescription' });
+  }
+});
+
+// ========== NOUVELLES FONCTIONNALITÉS HOSPITALISATION ==========
+
+/**
+ * GET /doctors/my-patients
+ * Récupère les patients assignés au médecin
+ */
+router.get('/my-patients', async (req: Request, res: Response) => {
+  try {
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+    if (!doctorData) {
+      res.status(404).json({ error: 'Doctor not found' });
+      return;
+    }
+
+    const patients = await prisma.patient.findMany({
+      where: { assigned_doctor_id: doctorData.id },
+      include: {
+        user: {
+          select: { nom: true, prenom: true, email: true },
+        },
+      },
+    });
+
+    res.json({
+      message: 'Patients assignés',
+      count: patients.length,
+      patients: patients.map((p) => ({
+        id: p.id,
+        nom: p.user?.nom,
+        prenom: p.user?.prenom,
+        email: p.user?.email,
+        sexe: p.sexe,
+        is_hospitalized: p.is_hospitalized,
+      })),
+    });
+  } catch (error) {
+    logger.error('Get my patients error', { error });
+    res.status(500).json({ error: 'Failed to fetch patients' });
+  }
+});
+
+/**
+ * POST /doctors/patients/:patientId/hospitalize
+ * Hospitalise un patient
+ * Body: { is_hospitalized: boolean }
+ */
+router.post('/patients/:patientId/hospitalize', async (req: Request, res: Response) => {
+  try {
+    const { patientId } = req.params;
+    const { is_hospitalized } = req.body;
+
+    if (typeof is_hospitalized !== 'boolean') {
+      res.status(400).json({ error: 'is_hospitalized must be boolean' });
+      return;
+    }
+
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+    const patient = await prisma.patient.findUnique({
+      where: { id: patientId as string },
+    });
+
+    if (!patient || patient.assigned_doctor_id !== doctorData?.id) {
+      res.status(403).json({ error: 'Patient not assigned to you' });
+      return;
+    }
+
+    const updated = await prisma.patient.update({
+      where: { id: patientId as string },
+      data: { is_hospitalized },
+    });
+
+    res.json({
+      message: `Patient ${is_hospitalized ? 'hospitalisé' : 'libéré'}`,
+      patient_id: patientId,
+      is_hospitalized: updated.is_hospitalized,
+    });
+  } catch (error) {
+    logger.error('Hospitalize patient error', { error });
+    res.status(500).json({ error: 'Failed to update hospitalization' });
+  }
+});
+
+/**
+ * POST /doctors/patients/:patientId/assign-nurses
+ * Assigne des infirmiers à un patient
+ * Body: { nurse_ids: string[] }
+ */
+router.post('/patients/:patientId/assign-nurses', async (req: Request, res: Response) => {
+  try {
+    const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
+    const { nurse_ids } = req.body;
+
+    if (!patientId) {
+      res.status(400).json({ error: 'Invalid patient ID' });
+      return;
+    }
+
+    if (!nurse_ids || !Array.isArray(nurse_ids) || nurse_ids.length === 0) {
+      res.status(400).json({ error: 'nurse_ids array is required' });
+      return;
+    }
+
+    const doctorData = await doctorsService.getDoctorByUserId(req.user!.id);
+    const patient = await prisma.patient.findUnique({
+      where: { id: patientId as string },
+    });
+
+    if (!patient || patient.assigned_doctor_id !== doctorData?.id) {
+      res.status(403).json({ error: 'Patient not assigned to you' });
+      return;
+    }
+
+    // Vérifier les infirmiers
+    const nurses = await prisma.nurse.findMany({
+      where: { id: { in: nurse_ids } },
+    });
+
+    if (nurses.length !== nurse_ids.length) {
+      res.status(404).json({ error: 'One or more nurses not found' });
+      return;
+    }
+
+    // Supprimer les assignations existantes
+    await prisma.patientNurse.deleteMany({
+      where: { patient_id: patientId as string },
+    });
+
+    // Créer nouvelles assignations
+    for (const nurse_id of nurse_ids) {
+      await prisma.patientNurse.create({
+        data: {
+          patient_id: patientId as string,
+          nurse_id,
+        },
+      });
+    }
+
+    res.status(201).json({
+      message: `${nurse_ids.length} infirmier(s) assigné(s)`,
+      patient_id: patientId,
+      nurses_assigned: nurse_ids,
+    });
+  } catch (error) {
+    logger.error('Assign nurses error', { error });
+    res.status(500).json({ error: 'Failed to assign nurses' });
   }
 });
 

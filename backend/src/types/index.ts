@@ -1,6 +1,7 @@
 // ── Enums ──────────────────────────────────────────
 export enum UserRole {
   ADMIN = 'ADMIN',
+  SECRETARY = 'SECRETARY',
   DOCTOR = 'DOCTOR',
   NURSE = 'NURSE',
   PATIENT = 'PATIENT',
@@ -133,6 +134,12 @@ export enum Permission {
   VIEW_PRESCRIPTIONS = 'view_prescriptions',
   VIEW_VITAL_SIGNS = 'view_vital_signs',
 
+  // Secretary permissions
+  MANAGE_PATIENTS = 'manage_patients',
+  CREATE_PATIENT_ACCOUNT = 'create_patient_account',
+  ASSIGN_DOCTOR = 'assign_doctor',
+  MANAGE_WAITING_LIST = 'manage_waiting_list',
+
   // Nurse permissions
   CREATE_PATIENT = 'create_patient',
   UPDATE_PATIENT = 'update_patient',
@@ -144,6 +151,7 @@ export enum Permission {
   CREATE_CONSULTATION = 'create_consultation',
   UPDATE_CONSULTATION = 'update_consultation',
   VIEW_VITAL_SIGNS_DOCTOR = 'view_vital_signs_doctor',
+  MANAGE_HOSPITALIZATION = 'manage_hospitalization',
 
   // Admin permissions
   CREATE_USER = 'create_user',
@@ -162,6 +170,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.VIEW_PRESCRIPTIONS,
     Permission.VIEW_VITAL_SIGNS,
   ],
+  [UserRole.SECRETARY]: [
+    Permission.MANAGE_PATIENTS,
+    Permission.CREATE_PATIENT_ACCOUNT,
+    Permission.ASSIGN_DOCTOR,
+    Permission.MANAGE_WAITING_LIST,
+  ],
   [UserRole.NURSE]: [
     Permission.CREATE_PATIENT,
     Permission.UPDATE_PATIENT,
@@ -175,6 +189,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.UPDATE_CONSULTATION,
     Permission.VIEW_VITAL_SIGNS_DOCTOR,
     Permission.VIEW_OWN_DATA,
+    Permission.MANAGE_HOSPITALIZATION,
   ],
   [UserRole.ADMIN]: [
     Permission.CREATE_USER,
@@ -183,6 +198,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.MANAGE_ROLES,
     Permission.VIEW_ACCESS_LOGS,
     Permission.MANAGE_SYSTEM,
+    Permission.MANAGE_PATIENTS,
   ],
 };
 

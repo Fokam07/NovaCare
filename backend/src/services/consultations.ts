@@ -141,12 +141,14 @@ export async function updateConsultation(
       },
     });
 
-    await logAccess(
-      consultation.doctor_id,
-      AUDIT_ACTIONS.CONSULTATION_UPDATED,
-      `consultations:${id}`,
-      ipAddress,
-    );
+    if (consultation.doctor_id) {
+      await logAccess(
+        consultation.doctor_id,
+        AUDIT_ACTIONS.CONSULTATION_UPDATED,
+        `consultations:${id}`,
+        ipAddress,
+      );
+    }
 
     return consultation;
   } catch (error) {
@@ -353,14 +355,16 @@ export async function endConsultation(
     });
 
     // Remettre le médecin disponible (sera supporté après migration)
-    try {
-      await prisma.doctor.update({
-        where: { id: consultation.doctor_id },
-        data: { is_available: true } as any,
-      });
-    } catch (e) {
-      // Le champ is_available sera ajouté après migration
-      console.log('Note: Champ is_available sera disponible après migration');
+    if (consultation.doctor_id) {
+      try {
+        await prisma.doctor.update({
+          where: { id: consultation.doctor_id },
+          data: { is_available: true } as any,
+        });
+      } catch (e) {
+        // Le champ is_available sera ajouté après migration
+        console.log('Note: Champ is_available sera disponible après migration');
+      }
     }
 
     // Journaliser l'action

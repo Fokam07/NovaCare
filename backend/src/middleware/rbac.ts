@@ -101,7 +101,8 @@ export async function isDoctorOfPatient(doctorId: string, patientId: string): Pr
   }
 }
 
-export const requireNurse = () => requireRole(UserRole.NURSE);
-export const requireDoctor = () => requireRole(UserRole.DOCTOR);
+export const requireNurse = () => requireRole(UserRole.NURSE, UserRole.ADMIN);
+export const requireDoctor = () => requireRole(UserRole.DOCTOR, UserRole.ADMIN);
+export const requireSecretary = () => requireRole(UserRole.SECRETARY, UserRole.ADMIN);
 export const requirePatient = () => requireRole(UserRole.PATIENT);
 export const requireAdmin = () => requireRole(UserRole.ADMIN);

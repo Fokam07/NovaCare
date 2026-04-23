@@ -17,6 +17,7 @@ import nurseRoutes from './routes/nurses';
 import doctorRoutes from './routes/doctors';
 import patientRoutes from './routes/patients';
 import adminRoutes from './routes/admin';
+import secretaryRoutes from './routes/secretary';
 import consultationRoutes from './routes/consultations';
 
 const app = express();
@@ -104,6 +105,7 @@ app.use('/doctors', doctorRoutes);
 app.use('/patients', patientRoutes);
 app.use('/consultations', consultationRoutes);
 app.use('/admin', adminRoutes);
+app.use('/secretary', secretaryRoutes);
 
 // ── API Documentation ──────────────────────────────
 app.get('/', (_req: Request, res: Response) => {

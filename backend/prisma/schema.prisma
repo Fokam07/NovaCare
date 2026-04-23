@@ -25,6 +25,7 @@ model User {
   patient   Patient?
   doctor    Doctor?
   nurse     Nurse?
+  secretary Secretary?
   accessLogs AccessLog[]
 
   @@index([email])
@@ -33,77 +34,123 @@ model User {
 
 enum UserRole {
   ADMIN
+  SECRETARY
   DOCTOR
   NURSE
   PATIENT
 }
 
-// ── Patients ───────────────────────────────────────
-model Patient {
-  id                String   @id @default(uuid())
-  user_id           String?  @unique
-  sexe              String
-  date_naissance    String   // Encrypted
-  telephone         String   // Encrypted
-  adresse           String   // Encrypted
-  taille            Float?
-  poids             Float?
-  groupe_sanguin    String?
-  allergies         String?
-  created_at        DateTime @default(now())
-  updated_at        DateTime @updatedAt
+// ── Specialties ────────────────────────────────────
+model Specialty {
+  id          String   @id @default(uuid())
+  name        String   @unique // Cardiologie, Pédiatrie, etc.
+  description String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
 
   // Relations
-  user              User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
-  vitalSigns        VitalSigns[]
-  triages           Triage[]
-  consultations     Consultation[]
+  doctors     Doctor[]
+  nurses      Nurse[]
+  waiting_list WaitingList[]
+
+  @@index([name])
+}
+
+// ── Secretaries ────────────────────────────────────
+model Secretary {
+  id          String   @id @default(uuid())
+  user_id     String   @unique
+  department  String?  // Département/Division
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id])
 }
 
-// ── Doctors ────────────────────────────────────────
-model Doctor {
-  id            String   @id @default(uuid())
-  user_id       String   @unique
-  specialite    String   // CARDIOLOGY, DERMATOLOGY, etc.
-  numero_ordre  String?
-  is_available  Boolean  @default(true) // Disponibilité en temps réel
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+// ── Patients ───────────────────────────────────────
+model Patient {
+  id                    String   @id @default(uuid())
+  user_id               String?  @unique
+  assigned_doctor_id    String?  // Médecin assigné (source unique de vérité)
+  sexe                  String
+  date_naissance        String   // Encrypted
+  telephone             String   // Encrypted
+  adresse               String   // Encrypted
+  taille                Float?
+  poids                 Float?
+  groupe_sanguin        String?
+  allergies             String?
+  is_hospitalized       Boolean  @default(false) // En hospitalisation
+  is_account_active     Boolean  @default(false) // Compte activé
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
 
   // Relations
-  user          User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  triages       Triage[]
-  consultations Consultation[]
+  user                  User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  vitalSigns            VitalSigns[]
+  triages               Triage[]
+  consultations         Consultation[]
+  assigned_nurses       PatientNurse[]
+  waiting_list          WaitingList?
 
   @@index([user_id])
-  @@index([specialite])
+  @@index([assigned_doctor_id])
+  @@index([is_hospitalized])
+  @@index([is_account_active])
+}
+
+// ── Doctors ────────────────────────────────────────
+model Doctor {
+  id              String   @id @default(uuid())
+  user_id         String   @unique
+  speciality_id   String   // Lié à Specialty table
+  numero_ordre    String?
+  is_available    Boolean  @default(true) // Disponibilité en temps réel
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  // Relations
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  specialty       Specialty @relation(fields: [speciality_id], references: [id], onDelete: Restrict)
+  triages         Triage[]
+  consultations   Consultation[]
+
+  @@index([user_id])
+  @@index([speciality_id])
   @@index([is_available])
 }
 
 // ── Nurses ────────────────────────────────────────
 model Nurse {
-  id        String   @id @default(uuid())
-  user_id   String   @unique
-  service   String   // Service name
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id              String   @id @default(uuid())
+  user_id         String   @unique
+  speciality_id   String   // Lié à Specialty table
+  service         String   // Service name
+  is_available    Boolean  @default(true) // Disponibilité en temps réel
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
 
   // Relations
-  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  vitalSigns VitalSigns[]
-  triages   Triage[]
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  specialty       Specialty @relation(fields: [speciality_id], references: [id], onDelete: Restrict)
+  vitalSigns      VitalSigns[]
+  triages         Triage[]
+  assigned_patients PatientNurse[]
 
   @@index([user_id])
+  @@index([speciality_id])
   @@index([service])
+  @@index([is_available])
 }
 
 // ── Vital Signs ────────────────────────────────────
 model VitalSigns {
   id              String   @id @default(uuid())
   patient_id      String
-  nurse_id        String
+  nurse_id        String?  // Nullable si infirmier supprimé
   poids           Float
   taille          Float
   temperature     Float
@@ -114,7 +161,7 @@ model VitalSigns {
 
   // Relations
   patient         Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
-  nurse           Nurse    @relation(fields: [nurse_id], references: [id], onDelete: SetNull)
+  nurse           Nurse?   @relation(fields: [nurse_id], references: [id], onDelete: SetNull)
 
   @@index([patient_id])
   @@index([nurse_id])
@@ -126,8 +173,8 @@ model Triage {
   id          String   @id @default(uuid())
   patient_id  String
   nurse_id    String
-  doctor_id   String?
-  motif       String
+  doctor_id   String?  // Peut être NULL si pas encore assigné au médecin
+  motif       String   // Encrypted
   urgence     Urgence  @default(NORMAL)
   status      TriageStatus @default(EN_ATTENTE)
   created_at  DateTime @default(now())
@@ -135,7 +182,7 @@ model Triage {
 
   // Relations
   patient     Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
-  nurse       Nurse    @relation(fields: [nurse_id], references: [id], onDelete: SetNull)
+  nurse       Nurse    @relation(fields: [nurse_id], references: [id], onDelete: Cascade)
   doctor      Doctor?  @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
   consultation Consultation?
 
@@ -161,11 +208,11 @@ enum TriageStatus {
 model Consultation {
   id            String   @id @default(uuid())
   patient_id    String
-  doctor_id     String
+  doctor_id     String?  // Nullable si consultation sans médecin (edge case)
   triage_id     String   @unique
-  diagnostic    String?
-  motif         String
-  prescription  String?
+  diagnostic    String?  // Encrypted
+  motif         String   // Encrypted
+  prescription  String?  // Encrypted
   date_debut    DateTime? // Début de la consultation
   date_fin      DateTime? // Fin de la consultation
   status        ConsultationStatus @default(PREVUE) // PREVUE, EN_COURS, COMPLETEE
@@ -174,7 +221,7 @@ model Consultation {
 
   // Relations
   patient       Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
-  doctor        Doctor   @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
+  doctor        Doctor?  @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
   triage        Triage   @relation(fields: [triage_id], references: [id], onDelete: Cascade)
   prescriptions Prescription[]
 
@@ -205,6 +252,49 @@ model Prescription {
   consultation    Consultation @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
 
   @@index([consultation_id])
+}
+
+// ── Waiting List ────────────────────────────────────
+model WaitingList {
+  id              String   @id @default(uuid())
+  patient_id      String   @unique
+  speciality_id   String   // Spécialité demandée
+  status          WaitingStatus @default(EN_ATTENTE) // Suivi de l'état dans la liste
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  // Relations
+  patient         Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  specialty       Specialty @relation(fields: [speciality_id], references: [id], onDelete: Restrict)
+
+  @@index([patient_id])
+  @@index([speciality_id])
+  @@index([status])
+  @@index([created_at])
+}
+
+enum WaitingStatus {
+  EN_ATTENTE
+  ASSIGNE
+  ANNULE
+}
+
+// ── Patient-Nurse Assignment ────────────────────────
+model PatientNurse {
+  id              String   @id @default(uuid())
+  patient_id      String
+  nurse_id        String
+  assigned_at     DateTime @default(now())
+  unassigned_at   DateTime?
+
+  // Relations
+  patient         Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  nurse           Nurse    @relation(fields: [nurse_id], references: [id], onDelete: Cascade)
+
+  @@unique([patient_id, nurse_id])
+  @@index([patient_id])
+  @@index([nurse_id])
+  @@index([assigned_at])
 }
 
 // ── Access Logs (Audit Trail) ──────────────────────

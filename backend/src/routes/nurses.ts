@@ -3,12 +3,12 @@ import { authMiddleware, ipCaptureMiddleware } from '../middleware/auth';
 import { requireNurse } from '../middleware/rbac';
 import * as patientService from '../services/patients';
 import * as vitalSignsService from '../services/vital-signs';
-import * as triageService from '../services/triage';
 import * as nursesService from '../services/nurses';
 import { CreatePatientDTO } from '../types';
-import { isValidDate, isValidPhoneNumber, isValidWeight, isValidHeight, isValidTemperature, isValidTension } from '../utils/validation';
+import { isValidDate, isValidPhoneNumber, isValidTemperature, isValidTension } from '../utils/validation';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import logger from '../utils/logger';
+import { prisma } from '../db/prisma';
 
 const router = Router();
 
@@ -144,64 +144,85 @@ router.post('/patients', async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(201).json({
-      message: 'Patient created successfully',
-      data: patient,
-    });
+    console.log('✅ [POST /nurses/patients] Patient created:', patient?.id);
+    res.status(201).json(patient);
   } catch (error) {
     logger.error('Create patient error', { error });
     res.status(500).json({ error: 'Failed to create patient' });
   }
 });
 
-/**
- * @swagger
- * /nurses/patients:
- *   get:
- *     summary: Récupérer la liste de tous les patients
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Liste des patients récupérée
- */
-router.get('/patients', async (_req: Request, res: Response) => {
+// ── Get All Patients (assigned to this nurse) ───────────────────────────────
+router.get('/patients', async (req: Request, res: Response) => {
   try {
-    const patients = await patientService.getAllPatients();
+    // Get the nurse's ID
+    const nurseData = await nursesService.getNurseByUserId(req.user!.id);
+    if (!nurseData) {
+      res.status(404).json({ error: 'Nurse not found' });
+      return;
+    }
 
-    res.json({
-      message: 'Patients retrieved',
-      data: patients,
+    // Get all patients assigned to this nurse
+    const assignments = await prisma.patientNurse.findMany({
+      where: { nurse_id: nurseData.id },
+      include: {
+        patient: {
+          include: {
+            user: {
+              select: { nom: true, prenom: true, email: true },
+            },
+          },
+        },
+      },
     });
+
+    const patients = assignments.map((a) => ({
+      id: a.patient.id,
+      nom: a.patient.user?.nom,
+      prenom: a.patient.user?.prenom,
+      email: a.patient.user?.email,
+      sexe: a.patient.sexe,
+      date_naissance: a.patient.date_naissance,
+      telephone: a.patient.telephone,
+      adresse: a.patient.adresse,
+      is_hospitalized: a.patient.is_hospitalized,
+      assigned_at: a.assigned_at,
+    }));
+
+    console.log('📋 [GET /nurses/patients] Returning assigned patients:', patients.length);
+    res.json(patients);
   } catch (error) {
+    console.error('❌ [GET /nurses/patients] Error:', error);
     logger.error('Get patients error', { error });
     res.status(500).json({ error: 'Failed to fetch patients' });
   }
 });
 
-/**
- * @swagger
- * /nurses/patients/{id}:
- *   get:
- *     summary: Récupérer un patient par son ID
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: string }
- *     responses:
- *       200:
- *         description: Patient trouvé
- *       404:
- *         description: Patient non trouvé
- */
+// ── Get Patient by ID (if assigned to this nurse) ──────────────────────────────
 router.get('/patients/:id', async (req: Request, res: Response) => {
   try {
     const patientId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] || '';
+    
+    // Get the nurse's ID
+    const nurseData = await nursesService.getNurseByUserId(req.user!.id);
+    if (!nurseData) {
+      res.status(404).json({ error: 'Nurse not found' });
+      return;
+    }
+
+    // Verify this patient is assigned to this nurse
+    const assignment = await prisma.patientNurse.findFirst({
+      where: {
+        patient_id: patientId as string,
+        nurse_id: nurseData.id,
+      },
+    });
+
+    if (!assignment) {
+      res.status(403).json({ error: 'Patient not assigned to you' });
+      return;
+    }
+
     const patient = await patientService.getPatientById(patientId);
 
     if (!patient) {
@@ -314,20 +335,14 @@ router.post('/vital-signs', async (req: Request, res: Response) => {
   try {
     const { patient_id, poids, taille, temperature, tension } = req.body;
 
-    if (!patient_id || poids === undefined || taille === undefined || temperature === undefined || !tension) {
+    if (!patient_id || temperature === undefined || !tension) {
       res.status(400).json({ error: 'Missing required fields' });
       return;
     }
 
-    if (!isValidWeight(poids)) {
-      res.status(400).json({ error: 'Invalid weight value' });
-      return;
-    }
-
-    if (!isValidHeight(taille)) {
-      res.status(400).json({ error: 'Invalid height value' });
-      return;
-    }
+    // poids and taille are optional with default values
+    const poids_val = poids !== undefined ? poids : 0;
+    const taille_val = taille !== undefined ? taille : 0;
 
     if (!isValidTemperature(temperature)) {
       res.status(400).json({ error: 'Invalid temperature value' });
@@ -346,7 +361,7 @@ router.post('/vital-signs', async (req: Request, res: Response) => {
     }
 
     const vitalSigns = await vitalSignsService.createVitalSigns(
-      { patient_id, poids, taille, temperature, tension },
+      { patient_id, poids: poids_val, taille: taille_val, temperature, tension },
       patient_id,
       nurseData.id,
       req.ip || 'unknown',
@@ -399,97 +414,30 @@ router.get('/vital-signs/patient/:patientId', async (req: Request, res: Response
   }
 });
 
-/**
- * @swagger
- * /nurses/triage:
- *   post:
- *     summary: Effectuer un triage pour un patient
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [patient_id, motif]
- *             properties:
- *               patient_id: { type: string }
- *               motif: { type: string }
- *               priorite: { type: string, enum: [URGENT, NORMAL, NON_URGENT] }
- *     responses:
- *       201:
- *         description: Triage créé avec succès
- */
-router.post('/triage', async (req: Request, res: Response) => {
+// ── List All Vital Signs (for nurse's patients) ────
+router.get('/vital-signs', async (req: Request, res: Response) => {
   try {
-    const { patient_id, motif, priorite } = req.body;
+    const { patientId } = req.query;
 
-    if (!patient_id || !motif) {
-      res.status(400).json({ error: 'Missing required fields' });
+    if (!patientId) {
+      res.status(400).json({
+        error: 'Query parameter required: patientId',
+      });
       return;
     }
 
-    const nurseData = await nursesService.getNurseByUserId(req.user!.id);
-    if (!nurseData) {
-      res.status(404).json({ error: 'Nurse not found' });
-      return;
-    }
-
-    const triage = await triageService.createTriage(
-      patient_id,
-      nurseData.id,
-      motif,
-      priorite,
-      req.ip || 'unknown',
-    );
-
-    if (!triage) {
-      res.status(500).json({ error: 'Failed to create triage' });
-      return;
-    }
-
-    res.status(201).json({
-      message: 'Triage created successfully',
-      data: triage,
-    });
-  } catch (error) {
-    logger.error('Create triage error', { error });
-    res.status(500).json({ error: 'Failed to create triage' });
-  }
-});
-
-/**
- * @swagger
- * /nurses/triage/patient/{patientId}:
- *   get:
- *     summary: Récupérer l'historique des triages d'un patient
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: patientId
- *         required: true
- *         schema: { type: string }
- *     responses:
- *       200:
- *         description: Historique des triages récupéré
- */
-router.get('/triage/patient/:patientId', async (req: Request, res: Response) => {
-  try {
-    const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
-    const triages = await triageService.getPatientTriages(patientId);
+    const vitalSigns = await vitalSignsService.getPatientVitalSigns(patientId as string);
 
     res.json({
-      message: 'Triages retrieved',
-      data: triages,
+      message: 'Vital signs retrieved',
+      data: vitalSigns,
     });
   } catch (error) {
-    logger.error('Get triages error', { error });
-    res.status(500).json({ error: 'Failed to fetch triages' });
+    logger.error('Get vital signs error', { error });
+    res.status(500).json({ error: 'Failed to fetch vital signs' });
   }
 });
+
+// ── Infirmiers: Suivi uniquement (Pas de triage) ────────────────────────────
 
 export default router;

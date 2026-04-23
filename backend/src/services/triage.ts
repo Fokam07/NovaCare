@@ -7,16 +7,27 @@ export async function createTriage(
   patientId: string,
   nurseId: string,
   motif: string,
-  urgence: string,
+  urgence: string = 'NORMAL',
   ipAddress: string,
 ) {
   try {
+    // Map incoming urgence values to valid enum values
+    const urgenceMap: { [key: string]: string } = {
+      'NORMAL': 'NORMAL',
+      'URGENCE': 'URGENCE',
+      'STABLE': 'NORMAL',
+      'URGENT': 'URGENCE',
+      'CRITICAL': 'URGENCE'
+    };
+
+    const validUrgence = urgenceMap[urgence] || 'NORMAL';
+
     const triage = await prisma.triage.create({
       data: {
         patient_id: patientId,
         nurse_id: nurseId,
         motif,
-        urgence: urgence as any,
+        urgence: validUrgence as any,
         status: 'EN_ATTENTE',
       },
     });

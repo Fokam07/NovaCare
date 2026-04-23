@@ -37,9 +37,26 @@ export async function getPatientById(id: string) {
   try {
     const patient = await prisma.patient.findUnique({
       where: { id },
+      include: {
+        user: {
+          select: {
+            nom: true,
+            prenom: true,
+            email: true,
+          },
+        },
+      },
     });
 
-    return patient ? (decryptPatientData(patient as any) as any) : null;
+    if (!patient) return null;
+
+    const decrypted = decryptPatientData(patient as any) as any;
+    return {
+      ...decrypted,
+      nom: patient.user?.nom || '',
+      prenom: patient.user?.prenom || '',
+      email: patient.user?.email || '',
+    };
   } catch (error) {
     logger.error('Error fetching patient by id', { error });
     return null;
@@ -51,9 +68,26 @@ export async function getPatientByUserId(userId: string) {
   try {
     const patient = await prisma.patient.findUnique({
       where: { user_id: userId },
+      include: {
+        user: {
+          select: {
+            nom: true,
+            prenom: true,
+            email: true,
+          },
+        },
+      },
     });
 
-    return patient ? (decryptPatientData(patient as any) as any) : null;
+    if (!patient) return null;
+
+    const decrypted = decryptPatientData(patient as any) as any;
+    return {
+      ...decrypted,
+      nom: patient.user?.nom || '',
+      prenom: patient.user?.prenom || '',
+      email: patient.user?.email || '',
+    };
   } catch (error) {
     logger.error('Error fetching patient by userId', { error });
     return null;
@@ -64,10 +98,27 @@ export async function getPatientByUserId(userId: string) {
 export async function getAllPatients() {
   try {
     const patients = await prisma.patient.findMany({
+      include: {
+        user: {
+          select: {
+            nom: true,
+            prenom: true,
+            email: true,
+          },
+        },
+      },
       orderBy: { created_at: 'desc' },
     });
 
-    return patients.map(p => decryptPatientData(p as any) as any);
+    return patients.map(p => {
+      const decrypted = decryptPatientData(p as any) as any;
+      return {
+        ...decrypted,
+        nom: p.user?.nom || '',
+        prenom: p.user?.prenom || '',
+        email: p.user?.email || '',
+      };
+    });
   } catch (error) {
     logger.error('Error fetching all patients', { error });
     return [];
@@ -167,6 +218,9 @@ export async function getPatientWithData(id: string) {
 
     if (!patient) return null;
 
+    // If user doesn't exist (patient created by nurse), use patient ID as temporary name
+    const userInfo = patient.user || { nom: 'Patient', prenom: id.substring(0, 8), email: 'N/A' };
+
     return {
       ...decryptPatientData(patient as any),
       vitalSigns: patient.vitalSigns.map((v: any) =>
@@ -174,7 +228,10 @@ export async function getPatientWithData(id: string) {
       ),
       triages: patient.triages,
       consultations: patient.consultations,
-      user: patient.user,
+      user: userInfo,
+      nom: userInfo.nom,
+      prenom: userInfo.prenom,
+      email: userInfo.email,
     };
   } catch (error) {
     logger.error('Error fetching patient with data', { error });

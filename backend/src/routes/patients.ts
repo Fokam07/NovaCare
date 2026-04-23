@@ -5,12 +5,39 @@ import * as patientService from '../services/patients';
 import * as vitalSignsService from '../services/vital-signs';
 import * as consultationService from '../services/consultations';
 import * as triageService from '../services/triage';
+import * as userService from '../services/users';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
+import { hashPassword, comparePassword } from '../utils/password';
 import logger from '../utils/logger';
 
 const router = Router();
 
-// All patient routes require authentication and patient role
+// ── Professional Access: Get Patient Medical Data by ID ────
+// This endpoint allows authenticated professionals (nurse, doctor, admin) to view patient medical data
+router.get('/:patientId/medical-data', authMiddleware, ipCaptureMiddleware, async (req: Request, res: Response) => {
+  try {
+    const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';
+    const patient = await patientService.getPatientWithData(patientId);
+
+    if (!patient) {
+      res.status(404).json({ error: 'Patient not found' });
+      return;
+    }
+
+    // Log access
+    await logAccess(req.user!.id, AUDIT_ACTIONS.PATIENT_VIEWED, `medical_data:${patientId}`, req.ip || 'unknown');
+
+    res.json({
+      message: 'Medical data retrieved',
+      data: patient,
+    });
+  } catch (error) {
+    logger.error('Get patient medical data error', { error });
+    res.status(500).json({ error: 'Failed to fetch medical data' });
+  }
+});
+
+// All other patient routes require authentication and patient role
 router.use(authMiddleware, requirePatient(), ipCaptureMiddleware);
 
 /**
@@ -305,6 +332,54 @@ router.get('/medical-data', async (req: Request, res: Response) => {
   } catch (error) {
     logger.error('Get medical data error', { error });
     res.status(500).json({ error: 'Failed to fetch medical data' });
+  }
+});
+
+// ── Change Password ────────────────────────────────
+router.post('/change-password', async (req: Request, res: Response) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+      res.status(400).json({
+        error: 'Required fields: oldPassword, newPassword',
+      });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      res.status(400).json({
+        error: 'Password must be at least 8 characters',
+      });
+      return;
+    }
+
+    // Get current user
+    const user = await userService.getUserById(req.user!.id);
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    // Verify old password
+    const passwordMatch = await comparePassword(oldPassword, user.password);
+    if (!passwordMatch) {
+      res.status(401).json({ error: 'Old password is incorrect' });
+      return;
+    }
+
+    // Hash and save new password
+    const hashedPassword = await hashPassword(newPassword);
+    await userService.updateUser(user.id, { password: hashedPassword }, req.ip || 'unknown');
+
+    await logAccess(req.user!.id, 'PASSWORD_CHANGED', 'patient', req.ip || 'unknown');
+
+    res.json({
+      message: 'Password changed successfully',
+    });
+  } catch (error) {
+    logger.error('Change password error', { error });
+    res.status(500).json({ error: 'Failed to change password' });
   }
 });
 

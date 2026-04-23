@@ -24,6 +24,120 @@ const router = Router();
 // ── Middleware d'authentification ──────────────────
 router.use(authMiddleware);
 
+// ── GET /consultations (list all) ──────────────────
+// Lister les consultations de l'utilisateur
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role === 'DOCTOR') {
+      const consultations = await getDoctorConsultations(req.user.id);
+      res.status(200).json({
+        message: 'Doctor consultations retrieved',
+        data: consultations,
+      });
+    } else if (req.user?.role === 'PATIENT') {
+      const consultations = await getPatientConsultations(req.user.id);
+      res.status(200).json({
+        message: 'Patient consultations retrieved',
+        data: consultations,
+      });
+    } else {
+      res.status(400).json({ error: 'Invalid user role' });
+    }
+  } catch (error: any) {
+    console.error('Error fetching consultations:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ── POST /consultations (create) ────────────────────
+// Créer une consultation (alias pour /start)
+router.post('/', requireRole(UserRole.DOCTOR), async (req: Request, res: Response) => {
+  try {
+    const { patient_id, triage_id, motif, diagnostic } = req.body;
+
+    if (!patient_id || !triage_id || !motif || !diagnostic) {
+      res.status(400).json({
+        error: 'Required fields: patient_id, triage_id, motif, diagnostic',
+      });
+      return;
+    }
+
+    const consultation = await startConsultation(
+      req.user!.id,
+      patient_id,
+      triage_id,
+      motif,
+      req.user?.id || '',
+      req.ip || 'unknown',
+    );
+
+    res.status(201).json({
+      message: 'Consultation created successfully',
+      consultation,
+    });
+  } catch (error: any) {
+    console.error('Error creating consultation:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// ── GET /consultations (list all) ──────────────────
+// Lister les consultations de l'utilisateur
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role === 'DOCTOR') {
+      const consultations = await getDoctorConsultations(req.user.id);
+      res.status(200).json({
+        message: 'Doctor consultations retrieved',
+        data: consultations,
+      });
+    } else if (req.user?.role === 'PATIENT') {
+      const consultations = await getPatientConsultations(req.user.id);
+      res.status(200).json({
+        message: 'Patient consultations retrieved',
+        data: consultations,
+      });
+    } else {
+      res.status(400).json({ error: 'Invalid user role' });
+    }
+  } catch (error: any) {
+    console.error('Error fetching consultations:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ── POST /consultations (create) ────────────────────
+// Créer une consultation (alias pour /start)
+router.post('/', requireRole(UserRole.DOCTOR), async (req: Request, res: Response) => {
+  try {
+    const { patient_id, triage_id, motif, diagnostic } = req.body;
+
+    if (!patient_id || !triage_id || !motif || !diagnostic) {
+      res.status(400).json({
+        error: 'Required fields: patient_id, triage_id, motif, diagnostic',
+      });
+      return;
+    }
+
+    const consultation = await startConsultation(
+      req.user!.id,
+      patient_id,
+      triage_id,
+      motif,
+      req.user?.id || '',
+      req.ip || 'unknown',
+    );
+
+    res.status(201).json({
+      message: 'Consultation created successfully',
+      consultation,
+    });
+  } catch (error: any) {
+    console.error('Error creating consultation:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
 /**
  * @swagger
  * /consultations/start:

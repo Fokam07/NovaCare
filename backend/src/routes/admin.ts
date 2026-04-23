@@ -5,6 +5,7 @@ import * as userService from '../services/users';
 import { getUserAccessHistory, getAllAccessLogs, getSuspiciousActivity, logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { UserRole } from '../types';
 import logger from '../utils/logger';
+import { prisma } from '../db/prisma';
 
 const router = Router();
 
@@ -44,10 +45,16 @@ router.use(authMiddleware, requireAdmin(), ipCaptureMiddleware);
  */
 router.post('/users', async (req: Request, res: Response) => {
   try {
-    const { nom, prenom, email, password, role } = req.body;
+    const { nom, prenom, email, password, role, specialite, numero_ordre, service, sexe, date_naissance, telephone, adresse } = req.body;
 
     if (!nom || !prenom || !email || !password || !role) {
       res.status(400).json({ error: 'Missing required fields' });
+      return;
+    }
+    
+    // For DOCTOR and NURSE, specialite is required
+    if ((role === 'DOCTOR' || role === 'NURSE') && !specialite) {
+      res.status(400).json({ error: 'Specialite is required for DOCTOR and NURSE' });
       return;
     }
 
@@ -61,6 +68,60 @@ router.post('/users', async (req: Request, res: Response) => {
       email, password, nom, prenom, role,
       req.ipAddress ?? 'unknown',
     );
+
+    // Create role-specific profiles
+    if (role === 'DOCTOR' && specialite) {
+      const specialty = await prisma.specialty.findUnique({
+        where: { name: specialite }
+      });
+      
+      if (!specialty) {
+        res.status(400).json({ error: `Specialty "${specialite}" not found` });
+        return;
+      }
+
+      await prisma.doctor.create({
+        data: {
+          user_id: user.id,
+          speciality_id: specialty.id,
+          numero_ordre: numero_ordre || undefined,
+        },
+      });
+      logger.info(`Doctor profile created for ${user.email}`);
+    }
+
+    if (role === 'NURSE' && service && specialite) {
+      const specialty = await prisma.specialty.findUnique({
+        where: { name: specialite }
+      });
+      
+      if (!specialty) {
+        res.status(400).json({ error: `Specialty "${specialite}" not found` });
+        return;
+      }
+
+      await prisma.nurse.create({
+        data: {
+          user_id: user.id,
+          speciality_id: specialty.id,
+          service: service,
+        },
+      });
+      logger.info(`Nurse profile created for ${user.email}`);
+    }
+
+    if (role === 'PATIENT' && sexe && date_naissance) {
+      await prisma.patient.create({
+        data: {
+          user_id: user.id,
+          sexe: sexe,
+          date_naissance: date_naissance,
+          telephone: telephone || 'N/A',
+          adresse: adresse || 'N/A',
+        },
+      });
+      logger.info(`Patient profile created for ${user.email}`);
+    }
 
     res.status(201).json({
       message: 'User created successfully',
@@ -91,8 +152,10 @@ router.post('/users', async (req: Request, res: Response) => {
 router.get('/users', async (_req: Request, res: Response) => {
   try {
     const users = await userService.getAllUsers();
-    res.json({ data: users });
+    console.log('📋 [GET /admin/users] Returning users:', users?.length || 0, 'users');
+    res.json(users);
   } catch (error) {
+    console.error('❌ [GET /admin/users] Error:', error);
     logger.error('Get users error', { error });
     res.status(500).json({ error: 'Failed to fetch users' });
   }
@@ -126,7 +189,7 @@ router.get('/users/:id', async (req: Request, res: Response) => {
       return;
     }
 
-    res.json({ data: user });
+    res.json(user);
   } catch (error) {
     logger.error('Get user error', { error });
     res.status(500).json({ error: 'Failed to fetch user' });
@@ -177,7 +240,7 @@ router.put('/users/:id', async (req: Request, res: Response) => {
 
     const user = await userService.updateUser(req.params.id as string, updateData, req.ipAddress ?? 'unknown');
 
-    res.json({ data: user });
+    res.json(user);
   } catch (error) {
     logger.error('Update user error', { error });
     res.status(500).json({ error: 'Failed to update user' });
@@ -231,7 +294,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
 router.get('/users/role/:role', async (req: Request, res: Response) => {
   try {
     const users = await userService.getUsersByRole(req.params.role as UserRole);
-    res.json({ data: users });
+    res.json(users);
   } catch (error) {
     logger.error('Get users by role error', { error });
     res.status(500).json({ error: 'Failed to fetch users' });
@@ -261,7 +324,7 @@ router.get('/access-logs', async (req: Request, res: Response) => {
 
     await logAccess(req.user!.id, AUDIT_ACTIONS.ACCESS_LOG_VIEWED, 'access_logs', req.ipAddress ?? 'unknown');
 
-    res.json({ data: logs });
+    res.json(logs);
   } catch (error) {
     logger.error('Get access logs error', { error });
     res.status(500).json({ error: 'Failed to fetch access logs' });
@@ -289,7 +352,7 @@ router.get('/access-logs/user/:userId', async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 100;
     const logs = await getUserAccessHistory(req.params.userId as string, limit);
-    res.json({ data: logs });
+    res.json(logs);
   } catch (error) {
     logger.error('Get user history error', { error });
     res.status(500).json({ error: 'Failed to fetch user history' });
@@ -319,7 +382,7 @@ router.get('/suspicious-activity', async (req: Request, res: Response) => {
 
     await logAccess(req.user!.id, AUDIT_ACTIONS.SUSPICIOUS_ACTIVITY, 'suspicious_activity', req.ipAddress ?? 'unknown');
 
-    res.json({ data: suspicious });
+    res.json(suspicious);
   } catch (error) {
     logger.error('Get suspicious activity error', { error });
     res.status(500).json({ error: 'Failed to fetch suspicious activity' });

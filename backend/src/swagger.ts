@@ -31,6 +31,7 @@ const options = {
   apis: [
     './src/routes/*.ts',
     './src/app.ts',
+    './src/swagger-routes.ts',
   ],
 };
 
