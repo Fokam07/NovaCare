@@ -93,20 +93,21 @@ const Login: React.FC = () => {
       {/* Droite - Image de fond */}
       <div style={{ 
         flex: 1, 
-        backgroundImage: 'url(/fond.png)', 
+        backgroundImage: 'url(/Fond.png)', 
         backgroundSize: 'cover', 
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        minHeight: '100vh'
       }} className="animate-fade">
       </div>
 
-      {/* Responsive: masquer droite sur petit écran */}
+      {/* Responsive: masquer droite sur très petit écran */}
       <style>{`
-        @media (max-width: 1024px) {
-          div[style*="flex: 1"][style*="backgroundImage"] {
+        @media (max-width: 768px) {
+          div[style*="backgroundImage"] {
             display: none !important;
           }
         }
