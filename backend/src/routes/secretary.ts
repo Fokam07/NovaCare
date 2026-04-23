@@ -312,7 +312,7 @@ router.post('/waiting-list', async (req: Request, res: Response) => {
 
 /**
  * @swagger
- * /secretary/waiting-list/{waitingListId}:
+ * /secretary/waiting-list/{patientId}:
  *   delete:
  *     summary: Retirer un patient de la liste d'attente
  *     tags: [Secretary]
@@ -320,18 +320,18 @@ router.post('/waiting-list', async (req: Request, res: Response) => {
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: waitingListId
+ *         name: patientId
  *         required: true
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Patient retiré de la liste d'attente
+ *         description: Patient retire de la liste d'attente
  */
-router.delete('/waiting-list/:waitingListId', async (req: Request, res: Response) => {
+router.delete('/waiting-list/:patientId', async (req: Request, res: Response) => {
   try {
-    const patientId = typeof req.params.waitingListId === 'string' 
-      ? req.params.waitingListId 
-      : req.params.waitingListId?.[0] || '';
+    const patientId = typeof req.params.patientId === 'string' 
+      ? req.params.patientId 
+      : req.params.patientId?.[0] || '';
 
     const result = await secretaryService.removePatientFromWaitingList(
       patientId,
