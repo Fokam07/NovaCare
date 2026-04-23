@@ -30,10 +30,10 @@ const Login: React.FC = () => {
   return (
     <div className="auth-page animate-fade">
       <div className="glass-panel card-auth">
-        <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <img src="/logo.png" alt="Nova Care" style={{ width: '100px', height: '100px', marginBottom: '1.5rem', display: 'block', margin: '0 auto 1.5rem' }} />
-          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Bienvenue</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Connectez-vous à Nova Care</p>
+        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+          <img src="/logo.png" alt="Nova Care" style={{ width: '180px', height: '180px', marginBottom: '2rem', display: 'block', margin: '0 auto 2rem', objectFit: 'contain' }} />
+          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.75rem', fontWeight: 'bold', color: 'var(--brand-blue)' }}>Bienvenue</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1rem', letterSpacing: '0.3px' }}>Connectez-vous à Nova Care</p>
         </div>
 
         {error && (
