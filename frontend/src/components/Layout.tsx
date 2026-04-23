@@ -22,7 +22,7 @@ const Layout: React.FC = () => {
     <div className="dashboard-layout">
       <aside className="sidebar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '3.5rem', paddingLeft: '8px' }}>
-          <img src="/logo.png" alt="Nova Care" style={{ height: '32px', objectFit: 'contain' }} />
+          <img src="/logo.png" alt="Nova Care" style={{ height: '40px', objectFit: 'contain' }} />
         </div>
 
         <nav className="sidebar-nav">

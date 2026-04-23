@@ -35,12 +35,9 @@ const Home: React.FC = () => {
         padding: '0.8rem 0', transition: 'all 0.3s ease'
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <Heart color="var(--brand-green)" size={40} fill="var(--brand-green)" fillOpacity={0.1} />
-            <span style={{ fontSize: '1.8rem', fontWeight: '800', color: 'var(--brand-green)', letterSpacing: '2px', textTransform: 'uppercase', fontFamily: 'var(--font-heading)' }}>
-              NOVA CARE
-            </span>
-          </div>
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '15px', textDecoration: 'none' }}>
+            <img src="/logo.png" alt="NovaCare" style={{ height: '48px', objectFit: 'contain' }} />
+          </Link>
 
           <div style={{ display: 'none', gap: '2rem', alignItems: 'center' }} className="nav-links-desktop">
             <a href="#services" style={{ textDecoration: 'none', color: '#64748b', fontWeight: '500' }}>Services</a>
