@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
-import { testConnection } from './db/prisma';
+import { testConnection, prisma } from './db/prisma';
 import logger from './utils/logger';
 import {
   corsOptions,
