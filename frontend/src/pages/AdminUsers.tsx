@@ -30,6 +30,9 @@ const AdminUsers: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [formData, setFormData] = useState({ nom: '', prenom: '', email: '', role: '' });
 
   // Fetch users from API
   useEffect(() => {
@@ -47,6 +50,37 @@ const AdminUsers: React.FC = () => {
       setError('Erreur lors du chargement des utilisateurs');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEdit = (user: User) => {
+    setEditingUser(user);
+    setFormData({ nom: user.nom, prenom: user.prenom, email: user.email, role: user.role });
+    setShowModal(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingUser) return;
+    try {
+      await api.put(`/admin/users/${editingUser.id}`, formData);
+      setUsers(users.map(u => u.id === editingUser.id ? { ...u, ...formData } : u));
+      setShowModal(false);
+      setEditingUser(null);
+    } catch (err) {
+      console.error('Error updating user:', err);
+      setError('Erreur lors de la mise à jour');
+    }
+  };
+
+  const handleDelete = async (userId: string) => {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur?')) {
+      try {
+        await api.delete(`/admin/users/${userId}`);
+        setUsers(users.filter(u => u.id !== userId));
+      } catch (err) {
+        console.error('Error deleting user:', err);
+        setError('Erreur lors de la suppression');
+      }
     }
   };
 
@@ -221,6 +255,7 @@ const AdminUsers: React.FC = () => {
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                     <button 
                       className="btn btn-secondary" 
+                      onClick={() => handleEdit(user)}
                       style={{ padding: '8px 12px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}
                       title="Éditer"
                     >
@@ -228,6 +263,7 @@ const AdminUsers: React.FC = () => {
                     </button>
                     <button 
                       className="btn btn-secondary" 
+                      onClick={() => handleDelete(user.id)}
                       style={{ padding: '8px 12px', fontSize: '0.9rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '6px' }}
                       title="Supprimer"
                     >
@@ -245,6 +281,87 @@ const AdminUsers: React.FC = () => {
         <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
           <Users size={48} style={{ margin: '0 auto 1rem', opacity: 0.5 }} />
           <p>Aucun utilisateur ne correspond à votre recherche</p>
+        </div>
+      )}
+
+      {/* Modal d'édition */}
+      {showModal && (
+        <div style={{ 
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
+          background: 'rgba(0,0,0,0.5)', 
+          display: 'flex', alignItems: 'center', justifyContent: 'center', 
+          zIndex: 1000 
+        }}>
+          <div style={{ 
+            background: 'var(--bg-dark)', 
+            borderRadius: '16px', 
+            padding: '2rem', 
+            maxWidth: '500px', 
+            width: '90%',
+            border: '1px solid rgba(255,255,255,0.1)'
+          }}>
+            <h2 style={{ marginBottom: '1.5rem', color: 'var(--brand-green)' }}>Éditer l'utilisateur</h2>
+            
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>Prénom</label>
+              <input 
+                type="text" 
+                value={formData.prenom} 
+                onChange={(e) => setFormData({...formData, prenom: e.target.value})}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+              />
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>Nom</label>
+              <input 
+                type="text" 
+                value={formData.nom} 
+                onChange={(e) => setFormData({...formData, nom: e.target.value})}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+              />
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>Email</label>
+              <input 
+                type="email" 
+                value={formData.email} 
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+              />
+            </div>
+
+            <div style={{ marginBottom: '2rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>Rôle</label>
+              <select 
+                value={formData.role} 
+                onChange={(e) => setFormData({...formData, role: e.target.value})}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+              >
+                <option value="ADMIN">Admin</option>
+                <option value="DOCTOR">Médecin</option>
+                <option value="NURSE">Infirmier</option>
+                <option value="SECRETARY">Secrétaire</option>
+                <option value="PATIENT">Patient</option>
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button 
+                onClick={() => setShowModal(false)}
+                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer' }}
+              >
+                Annuler
+              </button>
+              <button 
+                onClick={handleSaveEdit}
+                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'var(--brand-green)', color: 'white', cursor: 'pointer', fontWeight: '600' }}
+              >
+                Enregistrer
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

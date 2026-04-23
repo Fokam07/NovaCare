@@ -30,13 +30,18 @@ export async function getUserAccessHistory(userId: string, limit = 100): Promise
   }
 }
 
-export async function getAllAccessLogs(limit = 1000): Promise<AccessLog[]> {
+export async function getAllAccessLogs(limit = 1000): Promise<any[]> {
   try {
     const logs = await prisma.accessLog.findMany({
+      include: {
+        user: {
+          select: { nom: true, prenom: true, email: true, id: true }
+        }
+      },
       orderBy: { timestamp: 'desc' },
       take: limit,
     });
-    return logs as unknown as AccessLog[];
+    return logs;
   } catch {
     return [];
   }
