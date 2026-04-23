@@ -15,15 +15,22 @@ interface Patient {
 
 interface Doctor {
   id: string;
-  nom: string;
-  prenom: string;
+  user?: {
+    nom: string;
+    prenom: string;
+    email: string;
+  };
   speciality_id: string;
-  available: boolean;
+  is_available?: boolean;
+  specialty?: {
+    name: string;
+  };
 }
 
 interface Specialty {
   id: string;
-  nom: string;
+  name: string;
+  description?: string;
 }
 
 interface WaitingListItem {
@@ -69,7 +76,8 @@ const SecretaryDashboard: React.FC = () => {
         api.get('/secretary/specialties'),
         api.get('/patients')
       ]);
-      setSpecialties(specRes.data);
+      // API returns specialties in response.data.data
+      setSpecialties(specRes.data.data || specRes.data || []);
       setPatients(patRes.data.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -91,19 +99,32 @@ const SecretaryDashboard: React.FC = () => {
         adresse: formData.adresse
       });
 
-      if (response.data.success) {
-        setPatients([...patients, response.data.patient]);
-        setFormData({
-          nom: '',
-          prenom: '',
-          sexe: 'M',
-          dateNaissance: '',
-          telephone: '',
-          adresse: ''
-        });
-        alert('✅ Patient créé avec succès!');
-        setActiveTab('assign');
+      // API returns patient in response.data.patient or response.data.data
+      const newPatient = response.data.patient || response.data.data;
+      if (newPatient) {
+        // Map the response to our Patient interface
+        const mappedPatient: Patient = {
+          id: newPatient.id,
+          nom: newPatient.nom,
+          prenom: newPatient.prenom,
+          dateNaissance: newPatient.date_naissance || '',
+          sexe: newPatient.sexe,
+          telephone: newPatient.telephone,
+          adresse: newPatient.adresse
+        };
+        setPatients([...patients, mappedPatient]);
       }
+      
+      setFormData({
+        nom: '',
+        prenom: '',
+        sexe: 'M',
+        dateNaissance: '',
+        telephone: '',
+        adresse: ''
+      });
+      alert('✅ Patient créé avec succès!');
+      setActiveTab('assign');
     } catch (error: any) {
       alert('❌ Erreur: ' + (error.response?.data?.error || error.message));
     } finally {
@@ -121,15 +142,15 @@ const SecretaryDashboard: React.FC = () => {
     try {
       const response = await api.post(
         `/secretary/patients/${selectedPatient.id}/doctor`,
-        { doctorId: assignData.doctorId }
+        { doctor_id: assignData.doctorId }
       );
 
-      if (response.data.success) {
-        alert('✅ Médecin assigné avec succès!');
-        setSelectedPatient(null);
-        setAssignData({ doctorId: '', specialtyId: '' });
-        setPatients(patients.filter(p => p.id !== selectedPatient.id));
-      }
+      alert('✅ Médecin assigné avec succès!');
+      setSelectedPatient(null);
+      setAssignData({ doctorId: '', specialtyId: '' });
+      // Refresh patients list
+      const patRes = await api.get('/patients');
+      setPatients(patRes.data.data || []);
     } catch (error: any) {
       alert('❌ Erreur: ' + (error.response?.data?.error || error.message));
     } finally {
@@ -148,9 +169,12 @@ const SecretaryDashboard: React.FC = () => {
       const response = await api.get('/secretary/doctors/available', {
         params: { specialty_id: assignData.specialtyId }
       });
-      setDoctors(response.data.doctors || []);
+      // API returns doctors in response.data.data or response.data.doctors
+      const doctorsList = response.data.data || response.data.doctors || [];
+      setDoctors(doctorsList);
     } catch (error) {
       console.error('Error fetching doctors:', error);
+      alert('Erreur lors du chargement des médecins');
     } finally {
       setLoading(false);
     }
@@ -355,7 +379,7 @@ const SecretaryDashboard: React.FC = () => {
                 >
                   <option value="">-- Sélectionner --</option>
                   {specialties.map(s => (
-                    <option key={s.id} value={s.id}>{s.nom}</option>
+                    <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
               </div>
@@ -390,7 +414,7 @@ const SecretaryDashboard: React.FC = () => {
                       <option value="">-- Sélectionner --</option>
                       {doctors.map(d => (
                         <option key={d.id} value={d.id}>
-                          {d.prenom} {d.nom} {d.available ? '✓ Disponible' : ''}
+                          {d.user?.prenom} {d.user?.nom} {d.is_available ? '✓ Disponible' : '(Indisponible)'}
                         </option>
                       ))}
                     </select>
