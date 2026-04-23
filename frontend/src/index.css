@@ -1,34 +1,42 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
 
 :root {
-  /* Nova Care Brand Palette */
-  --brand-blue: #0F3D8E;
-  --sky-blue: #2AA8E0;
-  --turquoise: #26BFA5;
+  /* Nova Care Brand Palette - Medical Laureate Theme */
+  --brand-green: #059669;
+  --brand-turquoise: #26BFA5;
   --white: #FFFFFF;
+  --deep-teal: #0F3D8E; /* Keeping a dark blue for contrast and professional look */
 
-  --primary: var(--sky-blue); /* Bright blue for actions */
-  --primary-dark: var(--brand-blue); /* Deep blue for emphasis */
-  --primary-glow: rgba(42, 168, 224, 0.4);
-  --primary-hover: #1e96cc;
+  /* Aliases for backward compatibility */
+  --brand-blue: var(--brand-green);
+  --sky-blue: var(--brand-turquoise);
+  --turquoise: var(--brand-turquoise);
+
+  --primary: var(--brand-green);
+  --primary-dark: #047857;
+  --primary-glow: rgba(5, 150, 105, 0.15);
+  --primary-hover: #059669;
   
-  --bg-dark: #070a13;
-  --bg-card: rgba(30, 41, 59, 0.7);
-  --text-main: var(--white);
-  --text-muted: #94a3b8;
+  --secondary: var(--brand-turquoise);
+  --secondary-glow: rgba(38, 191, 165, 0.15);
   
-  --danger: #ef4444;
-  --danger-glow: rgba(239, 68, 68, 0.4);
-  --success: var(--turquoise);
-  --success-glow: rgba(38, 191, 165, 0.4);
-  --warning: #f59e0b;
+  --bg-dark: #F0FDF4; /* Very light mint green background */
+  --bg-card: #FFFFFF;
+  --text-main: #064E3B; /* Deep emerald for text */
+  --text-muted: #6B7280;
   
-  --glass: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-heavy: rgba(15, 23, 42, 0.82);
+  --danger: #EF4444;
+  --danger-glow: rgba(239, 68, 68, 0.1);
+  --success: var(--brand-green);
+  --success-glow: rgba(5, 150, 105, 0.1);
+  --warning: #F59E0B;
   
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  --glass: rgba(5, 150, 105, 0.05);
+  --glass-border: rgba(5, 150, 105, 0.1);
+  --glass-heavy: rgba(255, 255, 255, 0.95);
+  
+  --shadow-sm: 0 1px 3px 0 rgba(5, 150, 105, 0.05);
+  --shadow-lg: 0 10px 25px -5px rgba(5, 150, 105, 0.08), 0 8px 10px -6px rgba(5, 150, 105, 0.05);
   
   --font-main: 'Inter', system-ui, sans-serif;
   --font-heading: 'Poppins', sans-serif;
@@ -36,7 +44,7 @@
   font-family: var(--font-main);
   line-height: 1.6;
   font-weight: 400;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -48,8 +56,8 @@
 body {
   background-color: var(--bg-dark);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(15, 61, 142, 0.25) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(38, 191, 165, 0.1) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(5, 150, 105, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(38, 191, 165, 0.05) 0px, transparent 50%);
   color: var(--text-main);
   min-height: 100vh;
   overflow-x: hidden;
@@ -99,26 +107,26 @@ h1, h2, h3, h4 {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--sky-blue), var(--brand-blue));
+  background: linear-gradient(135deg, var(--brand-green), var(--brand-turquoise));
   color: white;
-  box-shadow: 0 4px 14px 0 rgba(15, 61, 142, 0.5);
+  box-shadow: 0 4px 14px 0 rgba(5, 150, 105, 0.4);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #3bb6ee, #154fb0);
+  background: linear-gradient(135deg, #047857, #0d9488);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(15, 61, 142, 0.6);
+  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.5);
 }
 
 .btn-secondary {
-  background: var(--glass);
-  color: white;
+  background: var(--white);
+  color: var(--brand-green);
   border: 1px solid var(--glass-border);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: #f0fdf4;
+  border-color: var(--brand-green);
 }
 
 .input-group {
@@ -147,22 +155,21 @@ h1, h2, h3, h4 {
   pointer-events: none;
 }
 
-input {
+input, select, textarea {
   width: 100%;
   padding: 14px 16px 14px 44px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid var(--glass-border);
+  background: var(--white);
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
-  color: white;
+  color: var(--text-main);
   font-size: 1rem;
   transition: all 0.2s;
 }
 
 input:focus {
   outline: none;
-  border-color: var(--sky-blue);
-  box-shadow: 0 0 0 4px rgba(42, 168, 224, 0.2);
-  background: rgba(15, 23, 42, 0.8);
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
 }
 
 /* Layout */
@@ -178,7 +185,7 @@ input:focus {
   width: 100%;
   max-width: 440px;
   padding: 2.5rem;
-  border-top: 4px solid var(--sky-blue);
+  border-top: 4px solid var(--brand-green);
 }
 
 .dashboard-layout {
@@ -214,13 +221,13 @@ input:focus {
 }
 
 .nav-link:hover, .nav-link.active {
-  background: var(--glass);
-  color: white;
+  background: #f0fdf4;
+  color: var(--brand-green);
 }
 
 .nav-link.active {
-  color: var(--sky-blue);
-  background: rgba(42, 168, 224, 0.1);
+  color: var(--brand-green);
+  background: rgba(5, 150, 105, 0.1);
 }
 
 .main-content {
@@ -252,7 +259,7 @@ input:focus {
 }
 
 .stat-card:hover {
-  border-color: var(--sky-blue);
+  border-color: var(--brand-green);
 }
 
 .stat-icon {
@@ -304,10 +311,10 @@ input:focus {
 }
 
 /* Specific Brand Colors */
-.text-brand { color: var(--brand-blue); }
-.text-sky { color: var(--sky-blue); }
-.text-turquoise { color: var(--turquoise); }
-.bg-turquoise { background: var(--turquoise); }
+.text-brand { color: var(--brand-green); }
+.text-sky { color: var(--brand-green); }
+.text-turquoise { color: var(--brand-turquoise); }
+.bg-turquoise { background: var(--brand-turquoise); }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; }
