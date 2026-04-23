@@ -6,7 +6,7 @@ interface User {
   nom: string;
   prenom: string;
   email: string;
-  role: 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PATIENT';
+  role: 'ADMIN' | 'SECRETARY' | 'DOCTOR' | 'NURSE' | 'PATIENT';
 }
 
 interface AuthContextType {
