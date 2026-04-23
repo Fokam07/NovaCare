@@ -153,7 +153,7 @@ const AdminLogs: React.FC = () => {
                   <td style={{ padding: '1rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <User size={14} style={{ color: 'var(--sky-blue)' }} />
-                      <span>{log.user ? `${log.user.prenom} ${log.user.nom}` : 'Système'}</span>
+                      <span>{log.user?.nom && log.user?.prenom ? `${log.user.prenom} ${log.user.nom}` : 'Utilisateur'}</span>
                     </div>
                   </td>
                   <td style={{ padding: '1rem' }}>
