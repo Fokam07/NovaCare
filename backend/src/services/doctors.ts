@@ -5,7 +5,7 @@ import logger from '../utils/logger';
 // ── Create Doctor ────────────────────────────────
 export async function createDoctor(
   userId: string,
-  specialite: string,
+  speciality_id: string,
   numero_ordre: string | null,
   ipAddress: string,
 ) {
@@ -13,7 +13,7 @@ export async function createDoctor(
     const doctor = await prisma.doctor.create({
       data: {
         user_id: userId,
-        specialite,
+        speciality_id,
         numero_ordre: numero_ordre || undefined,
       },
       include: { user: true },
@@ -70,7 +70,7 @@ export async function getAllDoctors() {
 export async function getDoctorsBySpecialty(specialty: string) {
   try {
     return await prisma.doctor.findMany({
-      where: { specialite: specialty },
+      where: { speciality_id: specialty },
       include: { user: true },
       orderBy: { created_at: 'desc' },
     });

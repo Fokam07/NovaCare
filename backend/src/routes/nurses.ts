@@ -15,27 +15,7 @@ const router = Router();
 // All nurse routes require authentication and nurse role
 router.use(authMiddleware, requireNurse(), ipCaptureMiddleware);
 
-/**
- * @swagger
- * tags:
- *   name: Nurses
- *   description: Opérations réservées aux infirmiers
- */
-
-/**
- * @swagger
- * /nurses/profile:
- *   get:
- *     summary: Récupérer le profil de l'infirmier connecté
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Profil récupéré avec succès
- *       404:
- *         description: Profil non trouvé
- */
+// ── Get Nurse Profile ──────────────────────────────
 router.get('/profile', async (req: Request, res: Response) => {
   try {
     const nurseData = await nursesService.getNurseByUserId(req.user!.id);
@@ -57,18 +37,7 @@ router.get('/profile', async (req: Request, res: Response) => {
   }
 });
 
-/**
- * @swagger
- * /nurses/workload:
- *   get:
- *     summary: Récupérer la charge de travail de l'infirmier
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Charge de travail récupérée
- */
+// ── Get Nurse Workload ─────────────────────────────
 router.get('/workload', async (req: Request, res: Response) => {
   try {
     const nurseData = await nursesService.getNurseByUserId(req.user!.id);
@@ -90,30 +59,7 @@ router.get('/workload', async (req: Request, res: Response) => {
   }
 });
 
-/**
- * @swagger
- * /nurses/patients:
- *   post:
- *     summary: Créer un nouveau patient (par un infirmier)
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [sexe, date_naissance, telephone, adresse]
- *             properties:
- *               sexe: { type: string, enum: [M, F] }
- *               date_naissance: { type: string, format: date }
- *               telephone: { type: string }
- *               adresse: { type: string }
- *     responses:
- *       201:
- *         description: Patient créé avec succès
- */
+// ── Create Patient ─────────────────────────────────
 router.post('/patients', async (req: Request, res: Response) => {
   try {
     const { sexe, date_naissance, telephone, adresse } = req.body;
@@ -242,33 +188,7 @@ router.get('/patients/:id', async (req: Request, res: Response) => {
   }
 });
 
-/**
- * @swagger
- * /nurses/patients/{id}:
- *   put:
- *     summary: Mettre à jour un patient
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: string }
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               sexe: { type: string }
- *               date_naissance: { type: string }
- *               telephone: { type: string }
- *               adresse: { type: string }
- *     responses:
- *       200:
- *         description: Patient mis à jour
- */
+// ── Update Patient ────────────────────────────────
 router.put('/patients/:id', async (req: Request, res: Response) => {
   try {
     const { sexe, date_naissance, telephone, adresse } = req.body;
@@ -306,31 +226,7 @@ router.put('/patients/:id', async (req: Request, res: Response) => {
   }
 });
 
-/**
- * @swagger
- * /nurses/vital-signs:
- *   post:
- *     summary: Enregistrer les signes vitaux d'un patient
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [patient_id, poids, taille, temperature, tension]
- *             properties:
- *               patient_id: { type: string }
- *               poids: { type: number }
- *               taille: { type: number }
- *               temperature: { type: number }
- *               tension: { type: string }
- *     responses:
- *       201:
- *         description: Signes vitaux enregistrés
- */
+// ── Create Vital Signs ─────────────────────────────
 router.post('/vital-signs', async (req: Request, res: Response) => {
   try {
     const { patient_id, poids, taille, temperature, tension } = req.body;
@@ -382,23 +278,7 @@ router.post('/vital-signs', async (req: Request, res: Response) => {
   }
 });
 
-/**
- * @swagger
- * /nurses/vital-signs/patient/{patientId}:
- *   get:
- *     summary: Récupérer les signes vitaux d'un patient
- *     tags: [Nurses]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: patientId
- *         required: true
- *         schema: { type: string }
- *     responses:
- *       200:
- *         description: Liste des signes vitaux récupérée
- */
+// ── Get Patient Vital Signs ────────────────────────
 router.get('/vital-signs/patient/:patientId', async (req: Request, res: Response) => {
   try {
     const patientId = typeof req.params.patientId === 'string' ? req.params.patientId : req.params.patientId?.[0] || '';

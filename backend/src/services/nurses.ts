@@ -5,6 +5,7 @@ import logger from '../utils/logger';
 // ── Create Nurse ────────────────────────────────
 export async function createNurse(
   userId: string,
+  speciality_id: string,
   service: string,
   ipAddress: string,
 ) {
@@ -12,6 +13,7 @@ export async function createNurse(
     const nurse = await prisma.nurse.create({
       data: {
         user_id: userId,
+        speciality_id,
         service,
       },
       include: { user: true },
