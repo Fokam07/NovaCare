@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma';
 import { hashPassword, comparePassword } from '../utils/password';
+import { encryptUserData, decryptUserData } from '../utils/crypto';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import logger from '../utils/logger';
 
@@ -14,19 +15,20 @@ export async function createUser(
 ) {
   try {
     const hashedPassword = await hashPassword(password);
+    const encryptedUserData = encryptUserData({ nom, prenom });
 
     const user = await prisma.user.create({
       data: {
         email,
         password: hashedPassword,
-        nom,
-        prenom,
+        nom: encryptedUserData.nom,
+        prenom: encryptedUserData.prenom,
         role: role as any,
       },
     });
 
     await logAccess(user.id, AUDIT_ACTIONS.USER_CREATED, 'users', ipAddress);
-    return user;
+    return decryptUserData(user) as any;
   } catch (error: any) {
     if (error.code === 'P2002') {
       throw new Error('Email already exists');
@@ -54,7 +56,7 @@ export async function authenticateUser(email: string, password: string, ipAddres
 
     await logAccess(user.id, AUDIT_ACTIONS.LOGIN_SUCCESS, 'users', ipAddress);
 
-    return user;
+    return decryptUserData(user) as any;
   } catch (error) {
     logger.error('Error authenticating user', { error });
     throw error;
@@ -74,7 +76,8 @@ export async function getUserByEmail(email: string) {
 // ── Get User by ID ────────────────────────────────
 export async function getUserById(id: string) {
   try {
-    return await prisma.user.findUnique({ where: { id } });
+    const user = await prisma.user.findUnique({ where: { id } });
+    return user ? decryptUserData(user) : null;
   } catch (error) {
     logger.error('Error fetching user by id', { error });
     return null;
@@ -84,9 +87,10 @@ export async function getUserById(id: string) {
 // ── Get All Users ─────────────────────────────────
 export async function getAllUsers() {
   try {
-    return await prisma.user.findMany({
+    const users = await prisma.user.findMany({
       orderBy: { created_at: 'desc' },
     });
+    return users.map(u => decryptUserData(u));
   } catch (error) {
     logger.error('Error fetching users', { error });
     return [];
