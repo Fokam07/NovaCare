@@ -186,6 +186,3 @@ const AdminLogs: React.FC = () => {
 };
 
 export default AdminLogs;
-};
-
-export default AdminLogs;
