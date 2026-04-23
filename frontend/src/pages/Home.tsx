@@ -45,7 +45,7 @@ const Home: React.FC = () => {
       {/* ── Hero Section ───────────────────────────────────── */}
       <header style={{
         padding: '140px 2rem 80px',
-        background: 'linear-gradient(135deg, rgba(15, 61, 142, 0.9), rgba(5, 150, 105, 0.8)), url(/Fond.png)',
+        background: 'linear-gradient(135deg, rgba(15, 61, 142, 0.9), rgba(5, 150, 105, 0.8))',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundAttachment: 'fixed',
