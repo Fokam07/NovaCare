@@ -90,37 +90,19 @@ const Login: React.FC = () => {
         </div>
       </div>
 
-      {/* Droite - Gradient professionnel */}
+      {/* Droite - Image de fond avec overlay gradient */}
       <div style={{ 
         flex: 1, 
-        background: 'linear-gradient(135deg, var(--brand-green) 0%, var(--brand-turquoise) 50%, #0d9488 100%)',
+        backgroundImage: 'linear-gradient(135deg, rgba(5, 150, 105, 0.6), rgba(38, 191, 165, 0.5)), url(/Fond.png)',
         backgroundSize: 'cover', 
         backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '100vh',
         position: 'relative'
       }} className="animate-fade">
-        {/* Overlay texte */}
-        <div style={{ 
-          textAlign: 'center', 
-          color: 'white',
-          zIndex: 10,
-          padding: '40px'
-        }}>
-          <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '1rem', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
-            Nova Care
-          </h2>
-          <p style={{ fontSize: '1.2rem', marginBottom: '2rem', textShadow: '0 1px 5px rgba(0,0,0,0.2)' }}>
-            Système de Gestion Médicale
-          </p>
-          <div style={{ fontSize: '0.95rem', lineHeight: '1.8', opacity: 0.9, textShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
-            <p>✓ Sécurité Renforcée</p>
-            <p>✓ Données Chiffrées</p>
-            <p>✓ Accès Sécurisé</p>
-          </div>
-        </div>
       </div>
 
       {/* Responsive: masquer droite sur très petit écran */}
