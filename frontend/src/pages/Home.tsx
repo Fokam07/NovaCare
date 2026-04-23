@@ -30,31 +30,20 @@ const Home: React.FC = () => {
     <div className="landing-page" style={{ background: '#f8fafc', color: '#1e293b', minHeight: '100vh', fontFamily: 'var(--font-main)' }}>
       {/* ── Navbar ────────────────────────────────────────── */}
       <nav style={{
-        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.9)',
+        position: 'fixed', top: 0, width: '100%', background: 'rgba(255, 255, 255, 0.95)',
         backdropFilter: 'blur(10px)', borderBottom: '1px solid #e2e8f0', zIndex: 1000,
-        padding: '1rem 0'
+        padding: '1rem 2rem'
       }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img src="/logo.png" alt="Nova Care" style={{ width: '40px', height: '40px' }} />
-            <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--brand-blue)', fontFamily: 'var(--font-heading)' }}>Nova Care</span>
-          </div>
-
-          <div style={{ display: 'none', gap: '2rem', alignItems: 'center' }} className="nav-links-desktop">
-            <a href="#services" style={{ textDecoration: 'none', color: '#64748b', fontWeight: '500' }}>Services</a>
-            <a href="#espaces" style={{ textDecoration: 'none', color: '#64748b', fontWeight: '500' }}>Espaces</a>
-            <a href="#securite" style={{ textDecoration: 'none', color: '#64748b', fontWeight: '500' }}>Sécurité</a>
-            <a href="#parcours" style={{ textDecoration: 'none', color: '#64748b', fontWeight: '500' }}>Parcours</a>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <img src="/logo.png" alt="Nova Care" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             {isAuthenticated ? (
-              <Link to="/dashboard" className="btn btn-primary" style={{ padding: '8px 20px', borderRadius: '10px' }}>Dashboard</Link>
+              <Link to="/dashboard" className="btn btn-primary" style={{ padding: '10px 24px', borderRadius: '8px', fontSize: '0.95rem' }}>Dashboard</Link>
             ) : (
-              <>
-                <Link to="/login" style={{ textDecoration: 'none', color: 'var(--brand-blue)', fontWeight: '600' }}>Se connecter</Link>
-                <Link to="/register" className="btn btn-primary" style={{ padding: '8px 20px', borderRadius: '10px' }}>Rejoindre</Link>
-              </>
+              <Link to="/login" className="btn btn-primary" style={{ padding: '10px 24px', borderRadius: '8px', fontSize: '0.95rem' }}>Se connecter</Link>
             )}
           </div>
         </div>
@@ -62,12 +51,12 @@ const Home: React.FC = () => {
 
       {/* ── Hero Section ───────────────────────────────────── */}
       <header style={{
-        padding: '160px 2rem 100px',
-        background: 'radial-gradient(circle at top right, rgba(42, 168, 224, 0.05), transparent), radial-gradient(circle at bottom left, rgba(38, 191, 165, 0.05), transparent)',
+        padding: '140px 2rem 80px',
+        background: 'radial-gradient(circle at top right, rgba(5, 150, 105, 0.05), transparent), radial-gradient(circle at bottom left, rgba(38, 191, 165, 0.05), transparent)',
         textAlign: 'center'
       }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <span style={{
+          <span style{{
             background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)',
             padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700',
             textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1.5rem', display: 'inline-block'
@@ -75,18 +64,17 @@ const Home: React.FC = () => {
             L'excellence médicale 2.0
           </span>
           <h1 style={{ fontSize: '3.5rem', fontWeight: '800', color: 'var(--brand-blue)', lineHeight: '1.2', marginBottom: '1.5rem' }}>
-            Votre santé, protégée par l'excellence médicale et la <span style={{ color: 'var(--sky-blue)' }}>sécurité numérique.</span>
+            Système de Gestion Médicale <span style={{ color: 'var(--sky-blue)' }}>Nova Care</span>
           </h1>
           <p style={{ fontSize: '1.25rem', color: '#64748b', marginBottom: '2.5rem', lineHeight: '1.6' }}>
-            Nova Care combine soins de haute qualité, gestion médicale numérique avancée et accès sécurisé à vos données pour un suivi patient intelligent et humain.
+            Plateforme de gestion interne pour l'administration médicale, le suivi patient et la coordination des équipes de santé.
           </p>
           <div style={{ display: 'flex', gap: '1.5rem', justifyContent: 'center' }}>
-            <button className="btn btn-primary" style={{ padding: '15px 35px', fontSize: '1.1rem', borderRadius: '14px' }}>
-              Découvrir nos services
-            </button>
-            <Link to="/register" className="btn btn-secondary" style={{ padding: '15px 35px', fontSize: '1.1rem', borderRadius: '14px', background: 'white', color: 'var(--brand-blue)', border: '1px solid #e2e8f0' }}>
-              Créer un dossier patient
-            </Link>
+            {!isAuthenticated && (
+              <Link to="/login" className="btn btn-primary" style={{ padding: '15px 35px', fontSize: '1.1rem', borderRadius: '14px' }}>
+                Accéder au Système
+              </Link>
+            )}
           </div>
 
           {/* Dashboard Preview / Illustration */}
@@ -118,16 +106,16 @@ const Home: React.FC = () => {
       {/* ── Pourquoi Nova Care ──────────────────────────────── */}
       <section id="services" style={{ padding: '100px 2rem', maxWidth: '1200px', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '1rem' }}>L'excellence à chaque étape</h2>
-          <p style={{ color: '#64748b', fontSize: '1.1rem' }}>Une clinique florissante pour une prise en charge globale et moderne.</p>
+          <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '1rem' }}>Caractéristiques du Système</h2>
+          <p style={{ color: '#64748b', fontSize: '1.1rem' }}>Une solution complète pour la gestion interne des établissements de santé.</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
           {[
-            { icon: <Zap color="white" />, title: 'Rapidité de Soins', text: 'Accès prioritaire via notre système de triage intelligent.' },
-            { icon: <Users color="white" />, title: 'Coordination Équipe', text: 'Fluidité totale entre infirmiers, médecins et patients.' },
-            { icon: <ShieldCheck color="white" />, title: 'Sécurité Maximale', text: 'Chiffrement AES-256 et hashage Bcrypt pour vos données.' },
-            { icon: <Heart color="white" />, title: 'Approche Humaine', text: 'L\'innovation technologique au service du soin bienveillant.' }
+            { icon: <Zap color="white" />, title: 'Gestion Efficace', text: 'Triage intelligent et optimisation du flux patient.' },
+            { icon: <Users color="white" />, title: 'Coordination d\'Équipe', text: 'Communication fluide entre tous les professionnels de santé.' },
+            { icon: <ShieldCheck color="white" />, title: 'Sécurité des Données', text: 'Chiffrement AES-256 et authentification multi-niveaux.' },
+            { icon: <FileText color="white" />, title: 'Documentation Complète', text: 'Gestion centralisée des dossiers médicaux électroniques.' }
           ].map((item, i) => (
             <div key={i} className="glass-panel" style={{
               padding: '2.5rem', background: 'white', border: '1px solid #e2e8f0',
@@ -238,78 +226,6 @@ const Home: React.FC = () => {
                   Nova Care respecte les normes RGPD et les standards internationaux de sécurité healthtech.
                 </p>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Parcours de Soin ───────────────────────────────── */}
-      <section id="parcours" style={{ padding: '100px 2rem', maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '4rem' }}>Un Parcours de Soin Digitalisé</h2>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', flexWrap: 'wrap', gap: '2rem' }}>
-          <div style={{ position: 'absolute', top: '40px', left: '10%', right: '10%', height: '2px', background: '#e2e8f0', zIndex: -1 }}></div>
-          {[
-            { step: '1', title: 'Accueil', icon: <User /> },
-            { step: '2', title: 'Signes Vitaux', icon: <Activity /> },
-            { step: '3', title: 'Triage', icon: <Zap /> },
-            { step: '4', title: 'Consultation', icon: <Stethoscope /> },
-            { step: '5', title: 'Prescription', icon: <FileText /> },
-            { step: '6', title: 'Suivi', icon: <History /> }
-          ].map((item, i) => (
-            <div key={i} style={{ flex: '1 1 150px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{
-                width: '80px', height: '80px', background: 'white', borderRadius: '50%',
-                border: '4px solid #f8fafc', boxShadow: '0 10px 20px rgba(0,0,0,0.05)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem',
-                color: 'var(--brand-blue)'
-              }}>
-                {item.icon}
-              </div>
-              <h4 style={{ color: 'var(--brand-blue)', fontSize: '1rem' }}>{item.title}</h4>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Étape {item.step}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Services Cliniques ──────────────────────────────── */}
-      <section style={{ padding: '100px 2rem', background: '#f8fafc' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
-            <div>
-              <img src="/Fond.png" alt="Clinique Moderne" style={{ width: '100%', borderRadius: '30px', boxShadow: 'var(--shadow-lg)' }} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '2rem' }}>Nos Spécialités Médicales</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-                {[
-                  'Médecine Générale', 'Cardiologie', 'Pédiatrie',
-                  'Urgences & Triage', 'Suivi Infirmier', 'Radiologie Digitale'
-                ].map((s, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#475569', fontWeight: '500' }}>
-                    <CheckCircle2 color="var(--sky-blue)" size={18} /> {s}
-                  </div>
-                ))}
-              </div>
-              <button className="btn btn-primary" style={{ marginTop: '2.5rem', padding: '12px 30px' }}>En savoir plus</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Témoignages ────────────────────────────────────── */}
-      <section style={{ padding: '100px 2rem' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--brand-blue)', marginBottom: '3rem' }}>Ils nous font confiance</h2>
-          <div style={{ fontSize: '1.5rem', fontStyle: 'italic', color: '#64748b', lineHeight: '1.6', marginBottom: '2rem' }}>
-            "L'expérience chez Nova Care est révolutionnaire. La rapidité de la prise en charge combinée à un accès direct à mon dossier médical sécurisé change la donne."
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
-            <div style={{ width: '50px', height: '50px', background: '#e2e8f0', borderRadius: '50%' }}></div>
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: '700', color: 'var(--brand-blue)' }}>Marc L.</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Patient chez Nova Care depuis 2024</div>
             </div>
           </div>
         </div>
