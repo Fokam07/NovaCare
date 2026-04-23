@@ -13,6 +13,8 @@ import DossierMedical from './pages/DossierMedical';
 import AdminLogs from './pages/AdminLogs';
 import AdminUsers from './pages/AdminUsers';
 import Consultations from './pages/Consultations';
+import SecretaryDashboard from './pages/dashboards/SecretaryDashboard';
+import NurseVitalSigns from './pages/dashboards/NurseVitalSigns';
 
 const App: React.FC = () => {
   return (
@@ -32,6 +34,10 @@ const App: React.FC = () => {
              <Route path="/admin/logs" element={<AdminLogs />} />
              <Route path="/admin/users" element={<AdminUsers />} />
              <Route path="/profile" element={<DossierMedical />} />
+             <Route path="/secretary" element={<SecretaryDashboard />} />
+             <Route path="/secretary/patients" element={<SecretaryDashboard />} />
+             <Route path="/vital-signs" element={<NurseVitalSigns />} />
+             <Route path="/nurses/vital-signs" element={<NurseVitalSigns />} />
           </Route>
         </Route>
 

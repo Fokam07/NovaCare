@@ -4,6 +4,7 @@ import PatientDashboard from './dashboards/PatientDashboard';
 import NurseDashboard from './dashboards/NurseDashboard';
 import DoctorDashboard from './dashboards/DoctorDashboard';
 import AdminDashboard from './dashboards/AdminDashboard';
+import SecretaryDashboard from './dashboards/SecretaryDashboard';
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
@@ -15,6 +16,8 @@ const Dashboard: React.FC = () => {
       return <DoctorDashboard />;
     case 'NURSE':
       return <NurseDashboard />;
+    case 'SECRETARY':
+      return <SecretaryDashboard />;
     case 'PATIENT':
       return <PatientDashboard />;
     default:
