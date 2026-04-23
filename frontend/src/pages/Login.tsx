@@ -31,7 +31,7 @@ const Login: React.FC = () => {
     <div className="auth-page animate-fade">
       <div className="glass-panel card-auth">
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <img src="/logo.png" alt="Nova Care" style={{ width: '64px', height: '64px', marginBottom: '1.5rem', display: 'block', margin: '0 auto 1.5rem' }} />
+          <img src="/logo.png" alt="Nova Care" style={{ width: '100px', height: '100px', marginBottom: '1.5rem', display: 'block', margin: '0 auto 1.5rem' }} />
           <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Bienvenue</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Connectez-vous à Nova Care</p>
         </div>

@@ -1,6 +1,8 @@
 import { prisma } from '../db/prisma';
 import { logAccess, AUDIT_ACTIONS } from '../utils/audit';
 import { encryptPatientData, decryptPatientData } from '../utils/crypto';
+import { encryptData } from '../utils/crypto';
+import { hashPassword } from '../utils/password';
 import { CreatePatientDTO } from '../types';
 import logger from '../utils/logger';
 
@@ -11,21 +13,60 @@ export async function createPatientWithAccount(
   ipAddress: string,
 ) {
   try {
-    // Encrypt sensitive patient data
-    const encryptedData = encryptPatientData(patientData);
+    const { nom, prenom, sexe, date_naissance, telephone, adresse } = patientData;
 
-    // Create patient without user account first (will be created later by patient)
+    // Generate email and password for the patient account
+    const email = `patient.${nom.toLowerCase()}.${prenom.toLowerCase()}.${Date.now()}@nova.care`;
+    const tempPassword = Math.random().toString(36).substring(2, 10);
+    const hashedPassword = await hashPassword(tempPassword);
+
+    // Create User account for patient
+    const user = await prisma.user.create({
+      data: {
+        email,
+        password: hashedPassword,
+        nom,
+        prenom,
+        role: 'PATIENT',
+      },
+    });
+
+    // Encrypt sensitive patient data (without nom/prenom)
+    const patientDataToEncrypt = { sexe, date_naissance, telephone, adresse };
+    const encryptedData = encryptPatientData(patientDataToEncrypt);
+
+    // Create patient linked to user account
     const patient = await prisma.patient.create({
       data: {
-        ...(encryptedData as any),
-        user_id: null, // No user yet, will be created when patient registers
-        is_account_active: false, // Account not activated until patient registers
-      } as any,
+        user_id: user.id,
+        sexe: encryptedData.sexe,
+        date_naissance: encryptedData.date_naissance,
+        telephone: encryptedData.telephone,
+        adresse: encryptedData.adresse,
+        is_account_active: true, // Account created directly by secretary
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
     });
 
     await logAccess(secretaryId, AUDIT_ACTIONS.PATIENT_CREATED, `patients:${patient.id}`, ipAddress);
 
-    return decryptPatientData(patient as any) as any;
+    // Return decrypted data
+    const decrypted = decryptPatientData(patient as any);
+    return {
+      ...decrypted,
+      user: patient.user,
+      tempPassword, // Return temp password for secretary to share with patient
+    };
   } catch (error) {
     logger.error('Error creating patient with account', { error });
     throw error;

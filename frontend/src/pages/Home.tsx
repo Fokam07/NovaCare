@@ -29,7 +29,7 @@ const Home: React.FC = () => {
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/logo.png" alt="Nova Care" style={{ width: '80px', height: '80px', objectFit: 'contain' }} />
+            <img src="/logo.png" alt="Nova Care" style={{ width: '120px', height: '120px', objectFit: 'contain' }} />
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
@@ -66,7 +66,7 @@ const Home: React.FC = () => {
               display: 'inline-block'
             }
           }>
-            L'excellence médicale 2.0
+           
           </span>
           <h1 style={{ fontSize: '3.5rem', fontWeight: '800', color: 'var(--brand-blue)', lineHeight: '1.2', marginBottom: '1.5rem' }}>
             Système de Gestion Médicale <span style={{ color: 'var(--sky-blue)' }}>Nova Care</span>
@@ -82,27 +82,38 @@ const Home: React.FC = () => {
             )}
           </div>
 
-          {/* Dashboard Preview / Illustration */}
+          {/* Dashboard Preview / Health Statistics */}
           <div style={{
-            marginTop: '5rem', background: 'white', borderRadius: '24px', padding: '1rem',
+            marginTop: '5rem', background: 'white', borderRadius: '24px', padding: '2.5rem',
             boxShadow: '0 30px 60px -12px rgba(15, 61, 142, 0.15)', border: '1px solid #f1f5f9'
           }}>
-            <div style={{ background: '#f8fafc', borderRadius: '16px', height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              <div style={{ padding: '2rem', textAlign: 'left', width: '100%' }}>
-                <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-                  <div style={{ width: '120px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
-                  <div style={{ width: '80px', height: '10px', background: '#e2e8f0', borderRadius: '5px' }}></div>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+              <h3 style={{ fontSize: '1.3rem', color: 'var(--brand-blue)', fontWeight: '600', marginBottom: '0.5rem' }}>Plateforme en Temps Réel</h3>
+              <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Statistiques d'activité et de santé du système</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2rem' }}>
+              {[
+                { icon: '🏥', label: 'Patients Traités', value: '1,250+', color: 'var(--brand-blue)' },
+                { icon: '📋', label: 'Consultations', value: '890+', color: 'var(--sky-blue)' },
+                { icon: '⭐', label: 'Satisfaction', value: '98%', color: 'var(--turquoise)' },
+                { icon: '👨‍⚕️', label: 'Médecins Actifs', value: '25+', color: '#059669' }
+              ].map((stat, i) => (
+                <div key={i} style={{
+                  background: 'linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(42, 168, 224, 0.05))',
+                  borderRadius: '16px',
+                  padding: '2rem',
+                  border: '1px solid #e2e8f0',
+                  textAlign: 'center',
+                  transition: 'transform 0.3s',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-5px)'}
+                onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
+                  <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>{stat.icon}</div>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '700', color: stat.color, marginBottom: '0.5rem' }}>{stat.value}</div>
+                  <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: '500' }}>{stat.label}</div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
-                  {[1, 2, 3].map(i => (
-                    <div key={i} style={{ height: '100px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '1rem' }}>
-                      <div style={{ width: '30px', height: '30px', background: 'rgba(42, 168, 224, 0.1)', borderRadius: '6px', marginBottom: '10px' }}></div>
-                      <div style={{ width: '60%', height: '8px', background: '#f1f5f9', borderRadius: '4px' }}></div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ marginTop: '2rem', height: '150px', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0' }}></div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
