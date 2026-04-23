@@ -9,22 +9,15 @@ import {
   Lock,
   EyeOff,
   FileText,
-  History,
   Users,
-  Heart,
   CheckCircle2,
-  ArrowRight,
-  Menu,
-  X,
   Smartphone,
-  Globe,
   Database
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Home: React.FC = () => {
   const { isAuthenticated } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   return (
     <div className="landing-page" style={{ background: '#f8fafc', color: '#1e293b', minHeight: '100vh', fontFamily: 'var(--font-main)' }}>
@@ -36,7 +29,7 @@ const Home: React.FC = () => {
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/logo.png" alt="Nova Care" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
+            <img src="/logo.png" alt="Nova Care" style={{ width: '80px', height: '80px', objectFit: 'contain' }} />
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
@@ -52,15 +45,27 @@ const Home: React.FC = () => {
       {/* ── Hero Section ───────────────────────────────────── */}
       <header style={{
         padding: '140px 2rem 80px',
-        background: 'radial-gradient(circle at top right, rgba(5, 150, 105, 0.05), transparent), radial-gradient(circle at bottom left, rgba(38, 191, 165, 0.05), transparent)',
+        background: 'linear-gradient(135deg, rgba(15, 61, 142, 0.9), rgba(5, 150, 105, 0.8)), url(/Fond.png)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
         textAlign: 'center'
       }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <span style{{
-            background: 'rgba(42, 168, 224, 0.1)', color: 'var(--sky-blue)',
-            padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700',
-            textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1.5rem', display: 'inline-block'
-          }}>
+          <span style={
+            {
+              background: 'rgba(42, 168, 224, 0.1)', 
+              color: 'var(--sky-blue)',
+              padding: '6px 16px', 
+              borderRadius: '20px', 
+              fontSize: '0.85rem', 
+              fontWeight: 700,
+              textTransform: 'uppercase', 
+              letterSpacing: '1px', 
+              marginBottom: '1.5rem', 
+              display: 'inline-block'
+            }
+          }>
             L'excellence médicale 2.0
           </span>
           <h1 style={{ fontSize: '3.5rem', fontWeight: '800', color: 'var(--brand-blue)', lineHeight: '1.2', marginBottom: '1.5rem' }}>

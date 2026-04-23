@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
 
@@ -31,19 +31,7 @@ const Login: React.FC = () => {
     <div className="auth-page animate-fade">
       <div className="glass-panel card-auth">
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <div style={{ 
-            width: '64px', 
-            height: '64px', 
-            background: 'var(--brand-blue)', 
-            borderRadius: '16px', 
-            display: 'inline-flex', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            marginBottom: '1.5rem',
-            boxShadow: '0 8px 16px rgba(15, 61, 142, 0.4)'
-          }}>
-            <Lock color="white" size={32} />
-          </div>
+          <img src="/logo.png" alt="Nova Care" style={{ width: '64px', height: '64px', marginBottom: '1.5rem', display: 'block', margin: '0 auto 1.5rem' }} />
           <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Bienvenue</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Connectez-vous à Nova Care</p>
         </div>
@@ -66,7 +54,6 @@ const Login: React.FC = () => {
           <div className="input-group">
             <label className="input-label">Adresse E-mail</label>
             <div className="input-wrapper">
-              <Mail className="input-icon" size={20} />
               <input
                 type="email"
                 placeholder="medecin@novacare.com"
@@ -83,7 +70,6 @@ const Login: React.FC = () => {
               <a href="#" style={{ fontSize: '0.8rem', color: 'var(--sky-blue)', textDecoration: 'none' }}>Oublié ?</a>
             </div>
             <div className="input-wrapper">
-              <Lock className="input-icon" size={20} />
               <input
                 type="password"
                 placeholder="••••••••"
@@ -101,9 +87,7 @@ const Login: React.FC = () => {
           </button>
         </form>
 
-        <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Pas encore de compte ? <Link to="/register" style={{ color: 'var(--sky-blue)', textDecoration: 'none', fontWeight: '600' }}>Créer un compte</Link>
-        </div>
+
       </div>
     </div>
   );
