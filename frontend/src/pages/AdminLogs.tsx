@@ -19,8 +19,8 @@ const AdminLogs: React.FC = () => {
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const response = await api.get('/admin/logs');
-        setLogs(response.data.logs || []);
+        const response = await api.get('/admin/access-logs');
+        setLogs(response.data || []);
       } catch (error) {
         console.error('Failed to fetch logs:', error);
         setLogs([
