@@ -31,7 +31,7 @@ export function decryptData(encryptedData: string): string {
 // ── Fields to Encrypt for Patient Privacy ──────────
 export const SENSITIVE_FIELDS = {
   patients: ['telephone', 'adresse', 'date_naissance', 'allergies', 'groupe_sanguin'],
-  users: ['nom', 'prenom'], // Identifiable data (email stays plain for login/lookup)
+  users: [], // Don't encrypt user names - email is enough for authentication
   vital_signs: ['tension'], // Medical data
 };
 
@@ -85,9 +85,15 @@ export function decryptUserData(user: Record<string, any>): Record<string, any> 
   SENSITIVE_FIELDS.users.forEach((field) => {
     if (decrypted[field]) {
       try {
-        decrypted[field] = decryptData(decrypted[field]);
+        const decryptedValue = decryptData(decrypted[field]);
+        // Only update if decryption returns a non-empty value
+        if (decryptedValue) {
+          decrypted[field] = decryptedValue;
+        }
+        // Otherwise, keep the original value (it wasn't encrypted)
       } catch {
-        // If decryption fails, return as-is
+        // If decryption fails, keep original value as-is
+        // This handles the case where data was never encrypted
       }
     }
   });
