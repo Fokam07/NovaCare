@@ -117,13 +117,24 @@ export async function updateUser(
   ipAddress: string,
 ) {
   try {
+    // Encrypt sensitive fields if provided
+    const updateData = { ...data };
+    if (updateData.nom || updateData.prenom) {
+      const encryptedData = encryptUserData({
+        nom: updateData.nom,
+        prenom: updateData.prenom,
+      });
+      if (updateData.nom) updateData.nom = encryptedData.nom;
+      if (updateData.prenom) updateData.prenom = encryptedData.prenom;
+    }
+
     const user = await prisma.user.update({
       where: { id },
-      data,
+      data: updateData,
     });
 
     await logAccess(id, AUDIT_ACTIONS.USER_UPDATED, `users:${id}`, ipAddress);
-    return user;
+    return decryptUserData(user);
   } catch (error) {
     logger.error('Error updating user', { error });
     throw error;
@@ -174,6 +185,35 @@ export async function changePassword(
     return true;
   } catch (error) {
     logger.error('Error changing password', { error });
+    throw error;
+  }
+}
+
+// ── Reset Password (Admin) ─────────────────────────
+export async function resetUserPassword(
+  id: string,
+  newPassword: string,
+  ipAddress: string,
+) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id } });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const hashedNewPassword = await hashPassword(newPassword);
+
+    await prisma.user.update({
+      where: { id },
+      data: { password: hashedNewPassword },
+    });
+
+    await logAccess(id, AUDIT_ACTIONS.USER_UPDATED, `users:${id}`, ipAddress);
+    logger.info(`Admin reset password for user: ${user.email}`);
+    return true;
+  } catch (error) {
+    logger.error('Error resetting password', { error });
     throw error;
   }
 }

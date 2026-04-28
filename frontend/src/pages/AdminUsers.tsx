@@ -32,6 +32,7 @@ const AdminUsers: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
   const [formData, setFormData] = useState({ nom: '', prenom: '', email: '', role: '' });
 
   // Fetch users from API
@@ -81,6 +82,28 @@ const AdminUsers: React.FC = () => {
         console.error('Error deleting user:', err);
         setError('Erreur lors de la suppression');
       }
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!editingUser || !newPassword) {
+      setError('Veuillez entrer un nouveau mot de passe');
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError('Le mot de passe doit contenir au moins 8 caractères');
+      return;
+    }
+
+    try {
+      await api.put(`/admin/users/${editingUser.id}/reset-password`, { newPassword });
+      setError(null);
+      alert('Mot de passe réinitialisé avec succès!');
+      setNewPassword('');
+    } catch (err: any) {
+      console.error('Error resetting password:', err);
+      setError('Erreur lors de la réinitialisation du mot de passe');
     }
   };
 
@@ -313,7 +336,7 @@ const AdminUsers: React.FC = () => {
                 type="text" 
                 value={formData.prenom} 
                 onChange={(e) => setFormData({...formData, prenom: e.target.value})}
-                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#000' }}
               />
             </div>
 
@@ -323,7 +346,7 @@ const AdminUsers: React.FC = () => {
                 type="text" 
                 value={formData.nom} 
                 onChange={(e) => setFormData({...formData, nom: e.target.value})}
-                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#000' }}
               />
             </div>
 
@@ -333,7 +356,7 @@ const AdminUsers: React.FC = () => {
                 type="email" 
                 value={formData.email} 
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
-                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#000' }}
               />
             </div>
 
@@ -342,7 +365,7 @@ const AdminUsers: React.FC = () => {
               <select 
                 value={formData.role} 
                 onChange={(e) => setFormData({...formData, role: e.target.value})}
-                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'white' }}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#000' }}
               >
                 <option value="ADMIN">Admin</option>
                 <option value="DOCTOR">Médecin</option>
@@ -352,18 +375,45 @@ const AdminUsers: React.FC = () => {
               </select>
             </div>
 
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.1)', margin: '2rem 0' }} />
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--danger)', fontSize: '0.9rem', fontWeight: '600' }}>🔐 Réinitialiser le mot de passe</label>
+              <input 
+                type="password" 
+                placeholder="Nouveau mot de passe (min. 8 caractères)" 
+                value={newPassword} 
+                onChange={(e) => setNewPassword(e.target.value)}
+                style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#000' }}
+              />
+            </div>
+
+            {error && (
+              <div style={{ padding: '0.75rem', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>
+                {error}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <button 
                 onClick={() => setShowModal(false)}
-                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer', minWidth: '100px' }}
               >
                 Annuler
               </button>
+              {newPassword && (
+                <button 
+                  onClick={handleResetPassword}
+                  style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'var(--danger)', color: 'white', cursor: 'pointer', fontWeight: '600', minWidth: '100px' }}
+                >
+                  🔐 Réinitialiser MDP
+                </button>
+              )}
               <button 
                 onClick={handleSaveEdit}
-                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'var(--brand-green)', color: 'white', cursor: 'pointer', fontWeight: '600' }}
+                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', border: 'none', background: 'var(--brand-green)', color: 'white', cursor: 'pointer', fontWeight: '600', minWidth: '100px' }}
               >
-                Enregistrer
+                ✓ Enregistrer
               </button>
             </div>
           </div>

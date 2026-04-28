@@ -241,7 +241,11 @@ router.put('/users/:id', async (req: Request, res: Response) => {
     const user = await userService.updateUser(req.params.id as string, updateData, req.ipAddress ?? 'unknown');
 
     res.json(user);
-  } catch (error) {
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      res.status(409).json({ error: 'Email already in use' });
+      return;
+    }
     logger.error('Update user error', { error });
     res.status(500).json({ error: 'Failed to update user' });
   }
@@ -271,6 +275,63 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   } catch (error) {
     logger.error('Delete user error', { error });
     res.status(500).json({ error: 'Failed to delete user' });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/users/{id}/reset-password:
+ *   put:
+ *     summary: Réinitialiser le mot de passe d'un utilisateur (Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [newPassword]
+ *             properties:
+ *               newPassword: { type: string, minLength: 8 }
+ *     responses:
+ *       200:
+ *         description: Mot de passe réinitialisé avec succès
+ *       400:
+ *         description: Mot de passe invalide
+ *       404:
+ *         description: Utilisateur non trouvé
+ */
+router.put('/users/:id/reset-password', async (req: Request, res: Response) => {
+  try {
+    const { newPassword } = req.body;
+
+    if (!newPassword) {
+      res.status(400).json({ error: 'New password is required' });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'Password must be at least 8 characters long' });
+      return;
+    }
+
+    await userService.resetUserPassword(req.params.id as string, newPassword, req.ipAddress ?? 'unknown');
+
+    res.json({ message: 'Password reset successfully' });
+  } catch (error: any) {
+    if (error.message === 'User not found') {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+    logger.error('Reset password error', { error });
+    res.status(500).json({ error: 'Failed to reset password' });
   }
 });
 
